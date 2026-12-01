@@ -275,92 +275,90 @@
   ];
 
   var DEFAULT_REFS = [
-    { code: 'kim', name: '김파트너', joined: '2026-11-18' },
-    { code: 'loa2', name: '로아언니', joined: '2026-11-20' },
-    { code: 'jung', name: '정안맘', joined: '2026-11-24' },
-    { code: 'min', name: '민지', joined: '2026-11-27' }
+    { code: 's01', name: '김종길', count: 34, amount: 5160000 },
+    { code: 's02', name: '이수빈', count: 6, amount: 1720000 },
+    { code: 's03', name: '정지연', count: 5, amount: 1500000 },
+    { code: 's04', name: '이지은', count: 4, amount: 1200000 },
+    { code: 's05', name: '장은아', count: 5, amount: 940000 },
+    { code: 's06', name: '황익재', count: 4, amount: 920000 },
+    { code: 's07', name: '강민기', count: 3, amount: 900000 },
+    { code: 's08', name: '김소형', count: 3, amount: 900000 },
+    { code: 's09', name: '박진영', count: 3, amount: 900000 },
+    { code: 's10', name: '유정민', count: 3, amount: 900000 },
+    { code: 's11', name: '황유경', count: 3, amount: 900000 },
+    { code: 's12', name: '양윤호', count: 2, amount: 800000 },
+    { code: 's13', name: '이재직', count: 2, amount: 600000 },
+    { code: 's14', name: '황규택', count: 2, amount: 600000 },
+    { code: 's15', name: '정지혜', count: 2, amount: 320000 },
+    { code: 's16', name: '권준영', count: 1, amount: 300000 },
+    { code: 's17', name: '전종민', count: 2, amount: 40000 },
+    { code: 's18', name: '최헌아', count: 2, amount: 40000 },
+    { code: 's19', name: '김보라', count: 1, amount: 20000 },
+    { code: 's20', name: '이원희', count: 1, amount: 20000 }
   ];
 
   /* ---------- 데모 데이터 생성 ---------- */
-  function buildSeed() {
-    var campaigns = JSON.parse(JSON.stringify(DEFAULT_CAMPAIGNS));
+  function buildStudentPerf(campaigns) {
     var rnd = mulberry32(20261201);
     var clicks = [];
     var leads = [];
     var now = new Date();
+    var onCamps = campaigns.filter(function (x) { return x.status === 'on'; });
+    if (!onCamps.length) onCamps = campaigns;
 
-    var refWeights = [
-      { code: 'kim', w: 0.46 },
-      { code: 'loa2', w: 0.27 },
-      { code: 'jung', w: 0.17 },
-      { code: 'min', w: 0.10 }
-    ];
-    var onCampaigns = [
-      { id: 'pickle-free', w: 0.34 },
-      { id: 'jeil', w: 0.28 },
-      { id: 'coway', w: 0.22 },
-      { id: 'coupang', w: 0.16 }
-    ];
-
-    function pick(list) {
-      var r = rnd(), acc = 0;
-      for (var i = 0; i < list.length; i++) { acc += list[i].w; if (r <= acc) return list[i]; }
-      return list[list.length - 1];
-    }
-
-    var names = ['김서연', '박준호', '이지우', '최민아', '정현우', '강예린', '조성민', '윤다은',
-      '임재현', '한소희', '오태윤', '서지혜', '남기훈', '배수민', '권도현', '문채원'];
-    var statuses = ['신규', '신규', '신규', '연락완료', '정산완료'];
-
-    // 최근 14일간 클릭 312건
-    for (var i = 0; i < 312; i++) {
-      var daysAgo = Math.floor(Math.pow(rnd(), 1.35) * 14);
-      var t = new Date(now.getTime() - daysAgo * 86400000);
-      t.setHours(8 + Math.floor(rnd() * 15), Math.floor(rnd() * 60), 0, 0);
-      var c = pick(onCampaigns);
-      clicks.push({
-        id: uid('clk'),
-        campaign: c.id,
-        ref: pick(refWeights).code,
-        ts: t.toISOString(),
-        device: rnd() > 0.32 ? 'mobile' : 'desktop'
-      });
-    }
-    clicks.sort(function (a, b) { return a.ts < b.ts ? -1 : 1; });
-
-    // 전환(신청) 21건 — 클릭 중 일부를 신청으로
     var leadIdx = 0;
-    var total = clicks.length;
-    var conversionTarget = 21;
-    for (var j = 0; j < total && leads.length < conversionTarget; j++) {
-      if (rnd() < 0.078) {
-        var clk = clicks[j];
-        var camp = campaigns.filter(function (x) { return x.id === clk.campaign; })[0];
-        if (!camp) continue;
-        var d = new Date(clk.ts);
+    DEFAULT_REFS.forEach(function (st) {
+      var perLead = Math.floor(st.amount / st.count);
+      var rem = st.amount - perLead * st.count;
+      var clickN = st.count * 6 + Math.floor(rnd() * 8);
+      for (var c = 0; c < clickN; c++) {
+        var daysAgo = Math.floor(rnd() * 14);
+        var ct = new Date(now.getTime() - daysAgo * 86400000);
+        ct.setHours(9 + Math.floor(rnd() * 13), Math.floor(rnd() * 60), 0, 0);
+        var cmp = onCamps[c % onCamps.length];
+        clicks.push({
+          id: uid('clk'),
+          campaign: cmp ? cmp.id : 'pickle-free',
+          ref: st.code,
+          ts: ct.toISOString(),
+          device: rnd() > 0.3 ? 'mobile' : 'desktop'
+        });
+      }
+      for (var i = 0; i < st.count; i++) {
+        var ldDays = Math.floor(rnd() * 14);
+        var lt = new Date(now.getTime() - ldDays * 86400000);
+        lt.setHours(10 + Math.floor(rnd() * 12), Math.floor(rnd() * 60), 0, 0);
+        var lcmp = onCamps[i % onCamps.length];
         leads.push({
           id: uid('lead'),
           no: 'LOA-2612' + String(100 + leadIdx),
-          campaign: clk.campaign,
-          ref: clk.ref,
-          name: names[Math.floor(rnd() * names.length)],
-          phone: '010-' + String(2000 + Math.floor(rnd() * 8000)) + '-' + String(1000 + Math.floor(rnd() * 9000)),
+          campaign: lcmp ? lcmp.id : 'pickle-free',
+          ref: st.code,
+          name: st.name + ' 추천',
+          phone: '010-****-****',
           consent: true,
-          status: statuses[Math.floor(rnd() * statuses.length)],
-          ts: new Date(d.getTime() + 60000 * (2 + Math.floor(rnd() * 30))).toISOString(),
-          source: camp.type === 'form' ? 'form' : 'partner-link'
+          status: '정산완료',
+          payout: perLead + (i === 0 ? rem : 0),
+          ts: lt.toISOString(),
+          source: 'partner-link'
         });
         leadIdx++;
       }
-    }
+    });
+    clicks.sort(function (a, b) { return a.ts < b.ts ? -1 : 1; });
     leads.sort(function (a, b) { return a.ts < b.ts ? -1 : 1; });
+    return { clicks: clicks, leads: leads };
+  }
 
+  function buildSeed() {
+    var campaigns = JSON.parse(JSON.stringify(DEFAULT_CAMPAIGNS));
+    var perf = buildStudentPerf(campaigns);
     return {
-      version: 1,
+      version: 2,
       campaigns: campaigns,
       refs: DEFAULT_REFS.slice(),
-      clicks: clicks,
-      leads: leads,
+      clicks: perf.clicks,
+      leads: perf.leads,
       createdAt: new Date().toISOString(),
       seeded: true
     };
@@ -378,9 +376,17 @@
     }
     if (!state || !state.campaigns) {
       state = CFG.seedDemoData ? buildSeed() : {
-        version: 1, campaigns: JSON.parse(JSON.stringify(DEFAULT_CAMPAIGNS)),
+        version: 2, campaigns: JSON.parse(JSON.stringify(DEFAULT_CAMPAIGNS)),
         refs: DEFAULT_REFS.slice(), clicks: [], leads: [], createdAt: new Date().toISOString()
       };
+      save();
+    } else if (!state.version || state.version < 2) {
+      // 사용자가 만든 campaigns는 유지하고, 옛 데모 파트너 실적만 20명 실적으로 교체
+      var perf = buildStudentPerf(state.campaigns);
+      state.refs = DEFAULT_REFS.slice();
+      state.clicks = perf.clicks;
+      state.leads = perf.leads;
+      state.version = 2;
       save();
     }
     return state;
@@ -507,8 +513,12 @@
     var leads = getLeads(f);
     var revenue = 0;
     leads.forEach(function (l) {
-      var c = getCampaign(l.campaign);
-      if (c) revenue += Number(c.payout) || 0;
+      if (l.payout != null) {
+        revenue += Number(l.payout) || 0;
+      } else {
+        var c = getCampaign(l.campaign);
+        if (c) revenue += Number(c.payout) || 0;
+      }
     });
     return {
       clicks: clicks.length,
@@ -529,14 +539,18 @@
     getLeads(f).forEach(function (l) {
       var row = ensure(l.ref);
       row.leads++;
-      var c = getCampaign(l.campaign);
-      if (c) row.revenue += Number(c.payout) || 0;
+      if (l.payout != null) {
+        row.revenue += Number(l.payout) || 0;
+      } else {
+        var c = getCampaign(l.campaign);
+        if (c) row.revenue += Number(c.payout) || 0;
+      }
     });
     return Object.keys(refs).map(function (k) {
       var r = refs[k];
       r.cvr = r.clicks ? (r.leads / r.clicks) * 100 : 0;
       return r;
-    }).sort(function (a, b) { return b.clicks - a.clicks; });
+    }).sort(function (a, b) { return (b.revenue - a.revenue) || (b.leads - a.leads); });
   }
 
   function statsByCampaign(f) {
