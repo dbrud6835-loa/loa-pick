@@ -37,7 +37,7 @@ window.LOA_CONFIG = {
   admin: {
     password: 'loa1234',
     sessionKey: 'loa_admin_ok',
-    showTestHint: true,      // 화면에 테스트 비밀번호 안내 표시
+    showTestHint: false      // 화면에 테스트 비밀번호 안내 표시
     hint: 'loa1234'
   },
 

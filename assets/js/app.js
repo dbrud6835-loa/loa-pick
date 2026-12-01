@@ -827,9 +827,17 @@
       input.select();
     }
 
+    function expectedAdminPw() {
+      try {
+        var custom = localStorage.getItem('loa_admin_pw_custom');
+        if (custom) return custom;
+      } catch (e) {}
+      return String((CFG.admin && CFG.admin.password) || '');
+    }
+
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      var expected = String((CFG.admin && CFG.admin.password) || '');
+      var expected = expectedAdminPw();
       var value = input.value;
       if (!value) { fail('비밀번호를 입력해 주세요.'); return; }
       if (!expected) { fail('config.js 에 관리자 비밀번호가 설정되지 않았습니다.'); return; }
@@ -980,6 +988,7 @@
             '</div>' +
             '<div class="admin-head-right">' +
               '<div class="sync-badges">' + apiBadge() + '</div>' +
+              '<button class="btn btn-ghost btn-sm" type="button" id="adminPwBtn">비밀번호 변경</button>' +
               '<button class="btn btn-ghost btn-sm" type="button" id="adminLogout">' + icon('logout') + '잠금</button>' +
             '</div>' +
           '</div>' +
@@ -1115,6 +1124,9 @@
       renderAdmin();
       toast('관리자 화면을 잠갔습니다');
     });
+
+    var pwBtn = document.getElementById('adminPwBtn');
+    if (pwBtn) pwBtn.addEventListener('click', openPwModal);
 
     var f1 = document.getElementById('fCampaign');
     var f2 = document.getElementById('fRef');
@@ -1256,6 +1268,52 @@
     document.getElementById('cfNo').addEventListener('click', close);
     document.getElementById('cfYes').addEventListener('click', function () { close(); onOk(); });
     document.getElementById('cfBackdrop').addEventListener('click', function (e) { if (e.target.id === 'cfBackdrop') close(); });
+  }
+
+  function openPwModal() {
+    var modalRoot = document.getElementById('modalRoot');
+    if (!modalRoot) return;
+    modalRoot.innerHTML =
+      '<div class="modal-backdrop" id="pwBackdrop">' +
+        '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="pwTitle">' +
+          '<div class="modal-head">' +
+            '<div><span class="modal-eyebrow">SECURITY</span><h3 id="pwTitle">관리자 비밀번호 변경</h3></div>' +
+            '<button class="modal-x" type="button" id="pwClose" aria-label="닫기">' + icon('close') + '</button>' +
+          '</div>' +
+          '<form id="pwForm" class="modal-form">' +
+            '<div class="field field-full"><label for="pw-cur">현재 비밀번호</label>' +
+              '<input id="pw-cur" name="cur" type="password" placeholder="현재 비밀번호" required></div>' +
+            '<div class="field field-full"><label for="pw-new">새 비밀번호</label>' +
+              '<input id="pw-new" name="next" type="password" minlength="4" placeholder="4자 이상 새 비밀번호" required></div>' +
+            '<div class="field field-full"><label for="pw-chk">새 비밀번호 확인</label>' +
+              '<input id="pw-chk" name="chk" type="password" minlength="4" placeholder="새 비밀번호 다시 입력" required></div>' +
+            '<p class="hint field-full">변경된 비밀번호는 현재 브라우저에 저장됩니다. 모든 기기 기본 비밀번호를 바꾸려면 로비서에게 새 비밀번호를 알려주세요.</p>' +
+            '<div class="modal-actions field-full">' +
+              '<button class="btn btn-ghost" type="button" id="pwCancel">취소</button>' +
+              '<button class="btn btn-primary" type="submit">비밀번호 저장</button>' +
+            '</div>' +
+          '</form>' +
+        '</div>' +
+      '</div>';
+    function close() { modalRoot.innerHTML = ''; }
+    document.getElementById('pwClose').addEventListener('click', close);
+    document.getElementById('pwCancel').addEventListener('click', close);
+    document.getElementById('pwBackdrop').addEventListener('click', function (e) { if (e.target.id === 'pwBackdrop') close(); });
+    document.getElementById('pwForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var f = e.target;
+      var cur = f.cur.value;
+      var expected = '';
+      try { expected = localStorage.getItem('loa_admin_pw_custom') || ''; } catch (err) {}
+      if (!expected) expected = String((CFG.admin && CFG.admin.password) || '');
+      if (cur !== expected) { toast('현재 비밀번호가 맞지 않습니다'); return; }
+      var next = f.next.value;
+      if (next.length < 4) { toast('새 비밀번호는 4자 이상 입력해 주세요'); return; }
+      if (next !== f.chk.value) { toast('새 비밀번호 확인이 일치하지 않습니다'); return; }
+      try { localStorage.setItem('loa_admin_pw_custom', next); } catch (err) {}
+      close();
+      toast('관리자 비밀번호가 변경되었습니다');
+    });
   }
 
   /* ---------------- 캠페인 추가/수정 모달 ---------------- */
