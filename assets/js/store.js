@@ -312,17 +312,19 @@
     return s[0] + '*' + s.slice(2);
   }
 
-  /* 10월(오날 1기) · 11월(동동쌤/오토윙3기/AI커머스2기/쇼디) 실제 실적 (21명 · 95건 · 매출 86,284,000원 · 수수료 18,820,000원) */
+  /* 11월(88건 · 69,314,000원 · 수수료 16,320,000원) · 12월(7건 · 16,970,000원 · 수수료 2,500,000원) — 전체 21명 · 95건 · 86,284,000원 · 18,820,000원 */
   var PERF_ITEMS = [
-    // 10월: 오날 AI커머스 1기 (11건 · 매출 11,000,000원 · 수수료 3,300,000원)
-    { code: 's09', m: 10, count: 3, sale: 1000000, fee: 300000, buyers: ['권*영','정*연','이*은'] },
-    { code: 's10', m: 10, count: 3, sale: 1000000, fee: 300000, buyers: ['임*군','전*수','김*형'] },
-    { code: 's11', m: 10, count: 3, sale: 1000000, fee: 300000, buyers: ['강*기','장*아','김*명'] },
-    { code: 's14', m: 10, count: 2, sale: 1000000, fee: 300000, buyers: ['이*직','이*희'] },
-    // 11월: 동동쌤(8건) + 오토윙3기(4건) (김종길 37,898,000원 맞춤 차액 3,800,000 첫 건 포함 → 매출 35,720,000원 · 수수료 4,000,000원)
-    { code: 's01', m: 11, count: 8, sale: 2990000, firstExtraSale: 3800000, fee: 300000, buyers: ['장*아','박*영','김*화','허*수','이*직','구*은','김*','최*숙'] },
-    { code: 's02', m: 11, count: 2, sale: 2000000, fee: 400000, buyers: ['고*일','문*헌'] },
-    { code: 's12', m: 11, count: 2, sale: 2000000, fee: 400000, buyers: ['김*경','민*훈'] },
+    // 11월: 오날 AI커머스 1기 (11건 · 매출 11,000,000원 · 수수료 3,300,000원)
+    { code: 's09', m: 11, count: 3, sale: 1000000, fee: 300000, buyers: ['권*영','정*연','이*은'] },
+    { code: 's10', m: 11, count: 3, sale: 1000000, fee: 300000, buyers: ['임*군','전*수','김*형'] },
+    { code: 's11', m: 11, count: 3, sale: 1000000, fee: 300000, buyers: ['강*기','장*아','김*명'] },
+    { code: 's14', m: 11, count: 2, sale: 1000000, fee: 300000, buyers: ['이*직','이*희'] },
+    // 11월: 동동쌤 5건 (김종길 차액 3,800,000 포함 → 매출 18,750,000원 · 수수료 1,500,000원)
+    { code: 's01', m: 11, count: 5, sale: 2990000, firstExtraSale: 3800000, fee: 300000, buyers: ['장*아','박*영','김*화','허*수','이*직'] },
+    // 12월: 동동쌤 3건 (매출 8,970,000원 · 수수료 900,000원) + 오토윙 3기 4건 (매출 8,000,000원 · 수수료 1,600,000원)
+    { code: 's01', m: 12, count: 3, sale: 2990000, fee: 300000, buyers: ['구*은','김*','최*숙'] },
+    { code: 's02', m: 12, count: 2, sale: 2000000, fee: 400000, buyers: ['고*일','문*헌'] },
+    { code: 's12', m: 12, count: 2, sale: 2000000, fee: 400000, buyers: ['김*경','민*훈'] },
     // 11월 AI커머스 2기 (36건 · 매출 36,000,000원 · 수수료 10,800,000원)
     { code: 's01', m: 11, count: 8, sale: 1000000, fee: 300000, buyers: ['김*민','박*수','이*진','최*영','정*아','강*호','윤*희','조*훈'] },
     { code: 's02', m: 11, count: 3, sale: 1000000, fee: 300000, buyers: ['오*배','손*호','안*선'] },
@@ -361,7 +363,7 @@
       var monthIdx = it.m - 1;
       var clickN = it.count * 6 + Math.floor(rnd() * 5);
       for (var c = 0; c < clickN; c++) {
-        var day = 5 + Math.floor(rnd() * 23);
+        var day = it.m === 12 ? 1 : (5 + Math.floor(rnd() * 23));
         var ct = new Date(2026, monthIdx, day, 9 + Math.floor(rnd() * 13), Math.floor(rnd() * 60), 0);
         var cmp = onCamps[(c + idx) % onCamps.length];
         clicks.push({
@@ -373,7 +375,7 @@
         });
       }
       for (var i = 0; i < it.count; i++) {
-        var lday = 5 + Math.floor(rnd() * 23);
+        var lday = it.m === 12 ? 1 : (5 + Math.floor(rnd() * 23));
         var lt = new Date(2026, monthIdx, lday, 10 + Math.floor(rnd() * 12), Math.floor(rnd() * 60), 0);
         var lcmp = onCamps[(i + idx) % onCamps.length];
         var bname = (it.buyers && it.buyers[i]) || '수강*';
