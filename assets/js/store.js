@@ -276,12 +276,12 @@
   ];
 
   var DEFAULT_REFS = [
-    { code: 's01', name: '김종길', count: 34, amount: 5160000 },
+    { code: 's01', name: '김종길', count: 38, amount: 5240000 },
     { code: 's02', name: '이수빈', count: 6, amount: 1720000 },
     { code: 's03', name: '정지연', count: 5, amount: 1500000 },
     { code: 's04', name: '이지은', count: 4, amount: 1200000 },
     { code: 's05', name: '장은아', count: 5, amount: 940000 },
-    { code: 's06', name: '황익재', count: 4, amount: 920000 },
+    { code: 's06', name: '황익재', count: 5, amount: 940000 },
     { code: 's07', name: '강민기', count: 3, amount: 900000 },
     { code: 's08', name: '김소형', count: 3, amount: 900000 },
     { code: 's09', name: '박진영', count: 3, amount: 900000 },
@@ -295,7 +295,8 @@
     { code: 's17', name: '전종민', count: 2, amount: 40000 },
     { code: 's18', name: '최헌아', count: 2, amount: 40000 },
     { code: 's19', name: '김보라', count: 1, amount: 20000 },
-    { code: 's20', name: '이원희', count: 1, amount: 20000 }
+    { code: 's20', name: '이원희', count: 1, amount: 20000 },
+    { code: 's21', name: '박민정', count: 2, amount: 40000 }
   ];
 
   var DEFAULT_COURSES = [
@@ -311,51 +312,81 @@
     return s[0] + '*' + s.slice(2);
   }
 
+  /* 10월(오날 1기/오토윙3기/동동쌤) · 11월(AI커머스 2기/쇼디) 실제 실적 (21명 · 95건 · 수수료 18,820,000원) */
+  var PERF_ITEMS = [
+    // 10월 (23건 · 매출 42,920,000원 · 수수료 7,300,000원)
+    { code: 's01', m: 10, count: 8, sale: 2990000, fee: 300000, buyers: ['장*아','박*영','김*화','허*수','이*직','구*은','김*','최*숙'] },
+    { code: 's02', m: 10, count: 2, sale: 2000000, fee: 400000, buyers: ['고*일','문*헌'] },
+    { code: 's09', m: 10, count: 3, sale: 1000000, fee: 300000, buyers: ['권*영','정*연','이*은'] },
+    { code: 's10', m: 10, count: 3, sale: 1000000, fee: 300000, buyers: ['임*군','전*수','김*형'] },
+    { code: 's11', m: 10, count: 3, sale: 1000000, fee: 300000, buyers: ['강*기','장*아','김*명'] },
+    { code: 's12', m: 10, count: 2, sale: 2000000, fee: 400000, buyers: ['김*경','민*훈'] },
+    { code: 's14', m: 10, count: 2, sale: 1000000, fee: 300000, buyers: ['이*직','이*희'] },
+    // 11월 AI커머스 2기 (36건 · 매출 36,000,000원 · 수수료 10,800,000원)
+    { code: 's01', m: 11, count: 8, sale: 1000000, fee: 300000, buyers: ['김*민','박*수','이*진','최*영','정*아','강*호','윤*희','조*훈'] },
+    { code: 's02', m: 11, count: 3, sale: 1000000, fee: 300000, buyers: ['오*배','손*호','안*선'] },
+    { code: 's03', m: 11, count: 5, sale: 1000000, fee: 300000, buyers: ['이*연','용*진','배*진','정*리','김*우'] },
+    { code: 's04', m: 11, count: 4, sale: 1000000, fee: 300000, buyers: ['김*범','전*준','윤*란','디**랩'] },
+    { code: 's05', m: 11, count: 3, sale: 1000000, fee: 300000, buyers: ['정*혜','황*재','이*빈'] },
+    { code: 's06', m: 11, count: 3, sale: 1000000, fee: 300000, buyers: ['윤*홍','신*은','유*윤'] },
+    { code: 's07', m: 11, count: 3, sale: 1000000, fee: 300000, buyers: ['큐**브','박*표','양*호'] },
+    { code: 's08', m: 11, count: 3, sale: 1000000, fee: 300000, buyers: ['손*민','이*준','컬***브'] },
+    { code: 's13', m: 11, count: 2, sale: 1000000, fee: 300000, buyers: ['이*영','전*현'] },
+    { code: 's15', m: 11, count: 1, sale: 1000000, fee: 300000, buyers: ['박*윤'] },
+    { code: 's16', m: 11, count: 1, sale: 1000000, fee: 300000, buyers: ['신*호'] },
+    // 11월 쇼디 (36건 · 매출 3,564,000원 · 수수료 720,000원)
+    { code: 's01', m: 11, count: 22, sale: 99000, fee: 20000, buyers: ['바******아','정*인','마*연','로*스','정***인','트***몰','이*광','전*현','세***롱','김*현','윤*******)','와*템','장*훈','용*진','조*호','하*민','조*일','서*나','어*원','유*윤','강*기','강*기'] },
+    { code: 's02', m: 11, count: 1, sale: 99000, fee: 20000, buyers: ['이*빈'] },
+    { code: 's05', m: 11, count: 2, sale: 99000, fee: 20000, buyers: ['장*아','김*은'] },
+    { code: 's06', m: 11, count: 2, sale: 99000, fee: 20000, buyers: ['이*표','안*선'] },
+    { code: 's15', m: 11, count: 1, sale: 99000, fee: 20000, buyers: ['정*혜'] },
+    { code: 's17', m: 11, count: 2, sale: 99000, fee: 20000, buyers: ['손*린','김*환'] },
+    { code: 's18', m: 11, count: 2, sale: 99000, fee: 20000, buyers: ['김*훈','큐**브'] },
+    { code: 's19', m: 11, count: 1, sale: 99000, fee: 20000, buyers: ['김*라'] },
+    { code: 's20', m: 11, count: 1, sale: 99000, fee: 20000, buyers: ['이*희'] },
+    { code: 's21', m: 11, count: 2, sale: 99000, fee: 20000, buyers: ['최*영','김*형'] }
+  ];
+
   /* ---------- 데모 데이터 생성 ---------- */
   function buildStudentPerf(campaigns) {
     var rnd = mulberry32(20261201);
     var clicks = [];
     var leads = [];
-    var now = new Date();
     var onCamps = campaigns.filter(function (x) { return x.status === 'on'; });
     if (!onCamps.length) onCamps = campaigns;
 
-    var totalCount = DEFAULT_REFS.reduce(function (acc, x) { return acc + x.count; }, 0) || 1;
-    var totalSalesTarget = 85591000;
-    var perSale = Math.floor(totalSalesTarget / totalCount);
-    var saleRem = totalSalesTarget - perSale * totalCount;
     var leadIdx = 0;
-    DEFAULT_REFS.forEach(function (st) {
-      var perLead = Math.floor(st.amount / st.count);
-      var rem = st.amount - perLead * st.count;
-      var clickN = st.count * 6 + Math.floor(rnd() * 8);
+    PERF_ITEMS.forEach(function (it, idx) {
+      var monthIdx = it.m - 1;
+      var clickN = it.count * 6 + Math.floor(rnd() * 5);
       for (var c = 0; c < clickN; c++) {
         var day = 5 + Math.floor(rnd() * 23);
-        var ct = new Date(2026, 9, day, 9 + Math.floor(rnd() * 13), Math.floor(rnd() * 60), 0);
-        var cmp = onCamps[c % onCamps.length];
+        var ct = new Date(2026, monthIdx, day, 9 + Math.floor(rnd() * 13), Math.floor(rnd() * 60), 0);
+        var cmp = onCamps[(c + idx) % onCamps.length];
         clicks.push({
           id: uid('clk'),
           campaign: cmp ? cmp.id : 'pickle-free',
-          ref: st.code,
+          ref: it.code,
           ts: ct.toISOString(),
           device: rnd() > 0.3 ? 'mobile' : 'desktop'
         });
       }
-      for (var i = 0; i < st.count; i++) {
+      for (var i = 0; i < it.count; i++) {
         var lday = 5 + Math.floor(rnd() * 23);
-        var lt = new Date(2026, 9, lday, 10 + Math.floor(rnd() * 12), Math.floor(rnd() * 60), 0);
-        var lcmp = onCamps[i % onCamps.length];
+        var lt = new Date(2026, monthIdx, lday, 10 + Math.floor(rnd() * 12), Math.floor(rnd() * 60), 0);
+        var lcmp = onCamps[(i + idx) % onCamps.length];
+        var bname = (it.buyers && it.buyers[i]) || '수강*';
         leads.push({
           id: uid('lead'),
-          no: 'LOA-2610' + String(100 + leadIdx),
+          no: 'LOA-26' + String(it.m) + String(100 + leadIdx),
           campaign: lcmp ? lcmp.id : 'pickle-free',
-          ref: st.code,
-          name: maskMid(st.name),
+          ref: it.code,
+          name: bname,
           phone: '010-****-****',
           consent: true,
           status: '결제완료',
-          payout: perLead + (i === 0 ? rem : 0),
-          saleAmount: perSale + (leadIdx === 0 ? saleRem : 0),
+          payout: it.fee,
+          saleAmount: it.sale,
           ts: lt.toISOString(),
           source: 'partner-link'
         });
@@ -371,7 +402,7 @@
     var campaigns = JSON.parse(JSON.stringify(DEFAULT_CAMPAIGNS));
     var perf = buildStudentPerf(campaigns);
     return {
-      version: 5,
+      version: 6,
       campaigns: campaigns,
       courses: JSON.parse(JSON.stringify(DEFAULT_COURSES)),
       refs: DEFAULT_REFS.slice(),
@@ -394,19 +425,19 @@
     }
     if (!state || !state.campaigns) {
       state = CFG.seedDemoData ? buildSeed() : {
-        version: 5, campaigns: JSON.parse(JSON.stringify(DEFAULT_CAMPAIGNS)),
+        version: 6, campaigns: JSON.parse(JSON.stringify(DEFAULT_CAMPAIGNS)),
         courses: JSON.parse(JSON.stringify(DEFAULT_COURSES)),
         refs: DEFAULT_REFS.slice(), clicks: [], leads: [], createdAt: new Date().toISOString()
       };
       save();
-    } else if (!state.version || state.version < 5) {
+    } else if (!state.version || state.version < 6) {
       // 사용자가 만든 campaigns는 유지하고, 파트너 실적/판매금액/강의목록 최신화
       var perf = buildStudentPerf(state.campaigns);
       state.refs = (state.refs && state.refs.length > DEFAULT_REFS.length) ? state.refs : DEFAULT_REFS.slice();
       state.courses = state.courses || JSON.parse(JSON.stringify(DEFAULT_COURSES));
       state.clicks = perf.clicks;
       state.leads = perf.leads;
-      state.version = 5;
+      state.version = 6;
       save();
     }
     return state;
