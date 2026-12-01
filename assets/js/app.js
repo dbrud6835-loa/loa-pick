@@ -1271,7 +1271,6 @@
   }
 
   function openPwModal() {
-    var modalRoot = document.getElementById('modalRoot');
     if (!modalRoot) return;
     modalRoot.innerHTML =
       '<div class="modal-backdrop" id="pwBackdrop">' +
