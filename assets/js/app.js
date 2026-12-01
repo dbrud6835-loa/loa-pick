@@ -625,8 +625,8 @@
               '<input id="pr-bank" name="bank" type="text" placeholder="예: 국민 / 카카오뱅크" required></div>' +
             '<div class="field"><label for="pr-acc">계좌번호</label>' +
               '<input id="pr-acc" name="account" type="text" placeholder="- 없이 숫자 입력" required></div>' +
-            '<div class="field field-full"><label for="pr-code">희망 코드 (선택 · 비우면 자동 발급)</label>' +
-              '<input id="pr-code" name="preferredCode" type="text" placeholder="영문 소문자·숫자 (예: roa21)" maxlength="20"></div>' +
+            '<div class="field field-full"><label for="pr-code">희망 코드 (내 링크 주소 끝에 붙는 고유 ID · 비워두면 자동 발급)</label>' +
+              '<input id="pr-code" name="preferredCode" type="text" placeholder="영문 소문자·숫자 (예: kim → ?ref=kim, 비우면 s21 자동 생성)" maxlength="20"></div>' +
             '<p class="err field-full" id="prErr"></p>' +
             '<div class="modal-actions field-full">' +
               '<button class="btn btn-ghost" type="button" id="prCancel">취소</button>' +

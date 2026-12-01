@@ -12,7 +12,7 @@ window.LOA_CONFIG = {
      'api'   : 아래 API_URL(구글 Apps Script 웹앱)에서 읽고 씁니다.
                → API_URL만 채우고 'api'로 바꾸면 바로 실데이터 모드.
      ------------------------------------------------------------------ */
-  dataMode: 'local',
+  dataMode: 'api',
   storageKey: 'loa_partners_v2',
 
   /* ---------------- 2. 구글 시트 연동 ----------------
@@ -20,12 +20,12 @@ window.LOA_CONFIG = {
      ② 웹앱으로 배포 → 나온 주소를 그대로 아래에 붙여넣기
      ③ dataMode 를 'api' 로 변경 → 끝.
      ------------------------------------------------------------------ */
-  API_URL: '',          // 예: 'https://script.google.com/macros/s/AKfy.../exec'
-  API_TOKEN: '',        // Apps Script 의 TOKEN 과 같은 값 (권장 · 비워두면 검사 안 함)
+  API_URL: 'https://script.google.com/macros/s/AKfycbwapUTHJvyxK8ycoCsC3t8TaFDfCSdsQGWfURFxlrRypfMvEzHXcLMzWB5pkqjTzyLK/exec',
+  API_TOKEN: 'loapick_2026_secret',   // Apps Script 의 TOKEN 과 같은 값 (권장 · 비워두면 검사 안 함)
   apiEndpoint: '',      // (이전 이름) API_URL 이 비어 있을 때만 사용됩니다.
 
   // 구글 시트 (관리자 화면의 "시트 열기" 링크용 · 선택)
-  sheetUrl: '',
+  sheetUrl: 'https://docs.google.com/spreadsheets/d/1-a-FddHqHbObxxYLin31gevRSuKY-XkW-pU2O0uRlM4/edit',
 
   /* ---------------- 3. 관리자 잠금 ----------------
      관리자 탭은 이 비밀번호를 넣어야 열립니다.

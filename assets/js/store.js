@@ -66,6 +66,7 @@
       if (!res || res.ok === false) throw new Error((res && res.error) || 'API 응답 오류');
       var s = load();
       if (Array.isArray(res.campaigns)) s.campaigns = res.campaigns;
+      if (Array.isArray(res.courses)) s.courses = res.courses;
       if (Array.isArray(res.refs)) s.refs = res.refs;
       if (Array.isArray(res.leads)) s.leads = res.leads;
       if (Array.isArray(res.clicks)) s.clicks = res.clicks;
