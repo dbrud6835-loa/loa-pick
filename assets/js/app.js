@@ -1263,6 +1263,12 @@
     var isEdit = !!c;
     c = c || { name: '', type: 'form', category: '무료 특강', payout: 15000, payoutNote: '전환 1건당', status: 'on', target: '', short: '', description: '', notice: '' };
     var id = c.id || ('c' + Date.now().toString(36));
+    var hero = c.hero || {};
+    var meta = Array.isArray(hero.meta) ? hero.meta : [];
+    function metaVal(k, fallback) {
+      var found = meta.filter(function (m) { return m.k === k; })[0];
+      return found ? found.v : (fallback || '');
+    }
     modalRoot.innerHTML =
       '<div class="modal-backdrop" id="cmBackdrop">' +
         '<div class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="cmTitle">' +
@@ -1284,6 +1290,14 @@
               '<input id="cm-payout" name="payout" type="number" min="0" step="1000" value="' + esc(c.payout || 0) + '"></div>' +
             '<div class="field"><label for="cm-note">단가 표기</label>' +
               '<input id="cm-note" name="payoutNote" type="text" value="' + esc(c.payoutNote || '') + '" placeholder="전환 1건당"></div>' +
+            '<div class="field"><label for="cm-badge">상단 배지 문구</label>' +
+              '<input id="cm-badge" name="heroBadge" type="text" value="' + esc(hero.badge || '') + '" placeholder="예: 1월 특강 · 무료 신청"></div>' +
+            '<div class="field"><label for="cm-date">일시 <span class="opt">(메인 배너 표시)</span></label>' +
+              '<input id="cm-date" name="metaDate" type="text" value="' + esc(metaVal('일시')) + '" placeholder="예: 1월 12일 (화) 21:00"></div>' +
+            '<div class="field"><label for="cm-format">진행 방식</label>' +
+              '<input id="cm-format" name="metaFormat" type="text" value="' + esc(metaVal('진행')) + '" placeholder="예: 온라인 라이브 90분"></div>' +
+            '<div class="field"><label for="cm-fee">참가비 · 정원</label>' +
+              '<input id="cm-fee" name="metaFee" type="text" value="' + esc(metaVal('참가비')) + '" placeholder="예: 무료 (정원 100명)"></div>' +
             '<div class="field field-full"><label for="cm-target">외부 제휴 URL <span class="opt">(유형 B 필수)</span></label>' +
               '<input id="cm-target" name="target" type="url" value="' + esc(c.target || '') + '" placeholder="https://..."></div>' +
             '<div class="field field-full"><label for="cm-short">한 줄 소개</label>' +
@@ -1317,6 +1331,10 @@
       var type = f.type.value;
       var target = f.target.value.trim();
       if (type === 'link' && !/^https?:\/\//.test(target)) { toast('외부 제휴 URL을 https:// 로 입력해 주세요'); return; }
+      var nextMeta = [];
+      if (f.metaDate.value.trim()) nextMeta.push({ k: '일시', v: f.metaDate.value.trim() });
+      if (f.metaFormat.value.trim()) nextMeta.push({ k: '진행', v: f.metaFormat.value.trim() });
+      if (f.metaFee.value.trim()) nextMeta.push({ k: '참가비', v: f.metaFee.value.trim() });
       var data = {
         id: id, name: name, type: type,
         category: f.category.value.trim() || '기타',
@@ -1326,10 +1344,16 @@
         short: f.short.value.trim(),
         description: f.description.value.trim(),
         status: f.querySelector('input[name="status"]:checked').value,
-        showWhenOff: !!(f.querySelector('#cm-show-off') && f.querySelector('#cm-show-off').checked)
+        showWhenOff: !!(f.querySelector('#cm-show-off') && f.querySelector('#cm-show-off').checked),
+        hero: {
+          badge: f.heroBadge.value.trim() || hero.badge || (type === 'form' ? '무료 특강' : '제휴 캠페인'),
+          title: hero.title || name,
+          sub: hero.sub || f.description.value.trim() || '',
+          meta: nextMeta.length ? nextMeta : (hero.meta || []),
+          points: hero.points || []
+        }
       };
       if (!isEdit) {
-        data.hero = { badge: type === 'form' ? '무료 특강' : '제휴 캠페인', title: name, sub: data.description || '', meta: [], points: [] };
         data.notice = '본 페이지는 제휴 캠페인 안내 페이지입니다.';
         data.curriculum = [];
       }
