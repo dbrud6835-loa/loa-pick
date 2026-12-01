@@ -725,11 +725,22 @@
   var adminState = { campaign: 'all', ref: 'all', period: 'all', showPhone: false };
 
   function sinceFrom(period) {
-    if (period === 'all') return null;
+    if (period === 'all' || /^\d{4}-\d{2}$/.test(period)) return null;
     var d = new Date();
     d.setHours(0, 0, 0, 0);
     d.setDate(d.getDate() - (period === '7' ? 6 : 29));
     return d;
+  }
+  function monthFrom(period) {
+    return /^\d{4}-\d{2}$/.test(period) ? period : null;
+  }
+  function periodFilter() {
+    return {
+      campaign: adminState.campaign,
+      ref: adminState.ref,
+      since: sinceFrom(adminState.period),
+      month: monthFrom(adminState.period)
+    };
   }
 
   /* ---------------- 관리자 잠금 (비밀번호 게이트) ---------------- */
@@ -859,7 +870,7 @@
 
   function renderAdmin() {
     if (!isAdmin()) { renderAdminLock(); return; }
-    var filter = { campaign: adminState.campaign, ref: adminState.ref, since: sinceFrom(adminState.period) };
+    var filter = periodFilter();
     var st = S.stats(filter);
     var byRef = S.statsByRef(filter);
     var byCamp = S.statsByCampaign(filter);
@@ -988,6 +999,9 @@
                 '<select id="fRef" aria-label="파트너 필터">' + refOptions + '</select>' +
                 '<select id="fPeriod" aria-label="기간 필터">' +
                   '<option value="all"' + (adminState.period === 'all' ? ' selected' : '') + '>전체 기간</option>' +
+                  '<option value="2026-12"' + (adminState.period === '2026-12' ? ' selected' : '') + '>2026년 12월</option>' +
+                  '<option value="2026-11"' + (adminState.period === '2026-11' ? ' selected' : '') + '>2026년 11월</option>' +
+                  '<option value="2026-10"' + (adminState.period === '2026-10' ? ' selected' : '') + '>2026년 10월</option>' +
                   '<option value="7"' + (adminState.period === '7' ? ' selected' : '') + '>최근 7일</option>' +
                   '<option value="30"' + (adminState.period === '30' ? ' selected' : '') + '>최근 30일</option>' +
                 '</select>' +
@@ -1114,12 +1128,12 @@
 
     var cl = document.getElementById('csvLeads');
     if (cl) cl.addEventListener('click', function () {
-      var list = S.getLeads({ campaign: adminState.campaign, ref: adminState.ref, since: sinceFrom(adminState.period) });
+      var list = S.getLeads(periodFilter());
       download('loa-leads-' + S.ymd(new Date()) + '.csv', S.leadsToCSV(list));
     });
     var cc = document.getElementById('csvClicks');
     if (cc) cc.addEventListener('click', function () {
-      var list = S.getClicks({ campaign: adminState.campaign, ref: adminState.ref, since: sinceFrom(adminState.period) });
+      var list = S.getClicks(periodFilter());
       download('loa-clicks-' + S.ymd(new Date()) + '.csv', S.clicksToCSV(list));
     });
 

@@ -330,9 +330,8 @@
       var rem = st.amount - perLead * st.count;
       var clickN = st.count * 6 + Math.floor(rnd() * 8);
       for (var c = 0; c < clickN; c++) {
-        var daysAgo = Math.floor(rnd() * 14);
-        var ct = new Date(now.getTime() - daysAgo * 86400000);
-        ct.setHours(9 + Math.floor(rnd() * 13), Math.floor(rnd() * 60), 0, 0);
+        var day = 5 + Math.floor(rnd() * 23);
+        var ct = new Date(2026, 9, day, 9 + Math.floor(rnd() * 13), Math.floor(rnd() * 60), 0);
         var cmp = onCamps[c % onCamps.length];
         clicks.push({
           id: uid('clk'),
@@ -343,13 +342,12 @@
         });
       }
       for (var i = 0; i < st.count; i++) {
-        var ldDays = Math.floor(rnd() * 14);
-        var lt = new Date(now.getTime() - ldDays * 86400000);
-        lt.setHours(10 + Math.floor(rnd() * 12), Math.floor(rnd() * 60), 0, 0);
+        var lday = 5 + Math.floor(rnd() * 23);
+        var lt = new Date(2026, 9, lday, 10 + Math.floor(rnd() * 12), Math.floor(rnd() * 60), 0);
         var lcmp = onCamps[i % onCamps.length];
         leads.push({
           id: uid('lead'),
-          no: 'LOA-2612' + String(100 + leadIdx),
+          no: 'LOA-2610' + String(100 + leadIdx),
           campaign: lcmp ? lcmp.id : 'pickle-free',
           ref: st.code,
           name: maskMid(st.name),
@@ -438,6 +436,7 @@
     return load().clicks.filter(function (c) {
       if (f.campaign && f.campaign !== 'all' && c.campaign !== f.campaign) return false;
       if (f.ref && f.ref !== 'all' && c.ref !== f.ref) return false;
+      if (f.month && String(c.ts || '').slice(0, 7) !== f.month) return false;
       if (f.since && new Date(c.ts) < f.since) return false;
       return true;
     });
@@ -447,6 +446,7 @@
     return load().leads.filter(function (l) {
       if (f.campaign && f.campaign !== 'all' && l.campaign !== f.campaign) return false;
       if (f.ref && f.ref !== 'all' && l.ref !== f.ref) return false;
+      if (f.month && String(l.ts || '').slice(0, 7) !== f.month) return false;
       if (f.since && new Date(l.ts) < f.since) return false;
       return true;
     }).sort(function (a, b) { return a.ts < b.ts ? 1 : -1; });
