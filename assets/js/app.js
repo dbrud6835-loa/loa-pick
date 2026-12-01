@@ -1287,7 +1287,7 @@
               '<input id="pw-new" name="next" type="password" minlength="4" placeholder="4자 이상 새 비밀번호" required></div>' +
             '<div class="field field-full"><label for="pw-chk">새 비밀번호 확인</label>' +
               '<input id="pw-chk" name="chk" type="password" minlength="4" placeholder="새 비밀번호 다시 입력" required></div>' +
-            '<p class="hint field-full">변경된 비밀번호는 현재 브라우저에 저장됩니다. 모든 기기 기본 비밀번호를 바꾸려면 로비서에게 새 비밀번호를 알려주세요.</p>' +
+            '<p class="hint field-full">변경한 비밀번호는 현재 브라우저에 저장됩니다. 다른 기기에서는 기존 비밀번호로 열립니다.</p>' +
             '<div class="modal-actions field-full">' +
               '<button class="btn btn-ghost" type="button" id="pwCancel">취소</button>' +
               '<button class="btn btn-primary" type="submit">비밀번호 저장</button>' +
