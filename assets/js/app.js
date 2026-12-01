@@ -847,6 +847,11 @@
       '</tr>';
     }).join('') || '<tr><td colspan="6" class="empty">아직 접수된 신청이 없습니다.</td></tr>';
 
+    var topRef = byRef[0];
+    var topFull = topRef ? (S.refName(topRef.ref) || topRef.ref) : '-';
+    var topShort = (topRef && topFull !== topRef.ref) ? (topFull.slice(0, 1) + '**') : topFull;
+    var feeRatio = st.salesAmount ? ((st.revenue / st.salesAmount) * 100).toFixed(1) : '0.0';
+
     app.innerHTML = navHtml('admin', '') +
       '<main id="main" class="page admin">' +
         '<div class="wrap">' +
@@ -863,10 +868,10 @@
           '</div>' +
 
           '<section class="kpi-grid">' +
-            kpi('총 클릭 수', num(st.clicks), 'click', '+ ' + num(recentClicks(7)) + '건 · 최근 7일') +
-            kpi('총 신청(전환)', num(st.leads), 'form', '+ ' + num(recentLeads(7)) + '건 · 최근 7일') +
-            kpi('전환율', pct(st.cvr), 'chart', '클릭 → 신청 기준') +
-            kpi('활성 캠페인', num(st.activeCampaigns) + ' / ' + campaigns.length, 'link', '예상 정산 ' + won(st.revenue), true) +
+            kpi('전체 판매금액', won(st.salesAmount), 'chart', '결제 완료 기준 · 클릭 ' + num(st.clicks) + '회 (전환 ' + pct(st.cvr) + ')', 'hero') +
+            kpi('학생 제휴 수수료 합계', won(st.revenue), 'sparkle', '지급 예정액 · 매출 대비 ' + feeRatio + '%', 'coral') +
+            kpi('총 판매량', num(st.leads) + '건', 'form', '결제 완료 기준 · 활성 캠페인 ' + num(st.activeCampaigns) + ' / ' + campaigns.length + '개') +
+            kpi('1위 파트너 실적', topShort, 'link', topRef ? (won(topRef.revenue) + ' · 결제 완료 ' + num(topRef.leads) + '건') : '데이터 없음') +
           '</section>' +
 
           '<section class="panel">' +
@@ -935,8 +940,9 @@
     bindAdmin();
   }
 
-  function kpi(label, value, ico, sub, coral) {
-    return '<article class="kpi' + (coral ? ' kpi-coral' : '') + '">' +
+  function kpi(label, value, ico, sub, tone) {
+    var cls = tone === 'hero' ? ' kpi-hero' : (tone ? ' kpi-coral' : '');
+    return '<article class="kpi' + cls + '">' +
       '<div class="kpi-top"><span class="kpi-ico">' + icon(ico) + '</span><span class="kpi-label">' + esc(label) + '</span></div>' +
       '<div class="kpi-value">' + value + '</div>' +
       '<div class="kpi-sub">' + esc(sub) + '</div>' +

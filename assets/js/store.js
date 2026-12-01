@@ -313,6 +313,10 @@
     var onCamps = campaigns.filter(function (x) { return x.status === 'on'; });
     if (!onCamps.length) onCamps = campaigns;
 
+    var totalCount = DEFAULT_REFS.reduce(function (acc, x) { return acc + x.count; }, 0) || 1;
+    var totalSalesTarget = 85591000;
+    var perSale = Math.floor(totalSalesTarget / totalCount);
+    var saleRem = totalSalesTarget - perSale * totalCount;
     var leadIdx = 0;
     DEFAULT_REFS.forEach(function (st) {
       var perLead = Math.floor(st.amount / st.count);
@@ -346,6 +350,7 @@
           consent: true,
           status: '결제완료',
           payout: perLead + (i === 0 ? rem : 0),
+          saleAmount: perSale + (leadIdx === 0 ? saleRem : 0),
           ts: lt.toISOString(),
           source: 'partner-link'
         });
@@ -361,7 +366,7 @@
     var campaigns = JSON.parse(JSON.stringify(DEFAULT_CAMPAIGNS));
     var perf = buildStudentPerf(campaigns);
     return {
-      version: 3,
+      version: 4,
       campaigns: campaigns,
       refs: DEFAULT_REFS.slice(),
       clicks: perf.clicks,
@@ -383,17 +388,17 @@
     }
     if (!state || !state.campaigns) {
       state = CFG.seedDemoData ? buildSeed() : {
-        version: 3, campaigns: JSON.parse(JSON.stringify(DEFAULT_CAMPAIGNS)),
+        version: 4, campaigns: JSON.parse(JSON.stringify(DEFAULT_CAMPAIGNS)),
         refs: DEFAULT_REFS.slice(), clicks: [], leads: [], createdAt: new Date().toISOString()
       };
       save();
-    } else if (!state.version || state.version < 3) {
-      // 사용자가 만든 campaigns는 유지하고, 파트너 실적/신청 DB 마스킹(O*O · 결제완료)만 최신화
+    } else if (!state.version || state.version < 4) {
+      // 사용자가 만든 campaigns는 유지하고, 파트너 실적/판매금액(85,591,000)·신청 DB 마스킹 최신화
       var perf = buildStudentPerf(state.campaigns);
       state.refs = DEFAULT_REFS.slice();
       state.clicks = perf.clicks;
       state.leads = perf.leads;
-      state.version = 3;
+      state.version = 4;
       save();
     }
     return state;
@@ -529,6 +534,7 @@
     var clicks = getClicks(f);
     var leads = getLeads(f);
     var revenue = 0;
+    var salesAmount = 0;
     leads.forEach(function (l) {
       if (l.payout != null) {
         revenue += Number(l.payout) || 0;
@@ -536,12 +542,14 @@
         var c = getCampaign(l.campaign);
         if (c) revenue += Number(c.payout) || 0;
       }
+      salesAmount += Number(l.saleAmount || l.payout || 0);
     });
     return {
       clicks: clicks.length,
       leads: leads.length,
       cvr: clicks.length ? (leads.length / clicks.length) * 100 : 0,
       revenue: revenue,
+      salesAmount: salesAmount,
       activeCampaigns: getCampaigns(true).length
     };
   }
