@@ -13,7 +13,7 @@ window.LOA_CONFIG = {
                → API_URL만 채우고 'api'로 바꾸면 바로 실데이터 모드.
      ------------------------------------------------------------------ */
   dataMode: 'local',
-  storageKey: 'loa_partners_v1',
+  storageKey: 'loa_partners_v2',
 
   /* ---------------- 2. 구글 시트 연동 ----------------
      ① google-apps-script.js 를 내 구글 시트에 붙여넣고 [setup] 실행
