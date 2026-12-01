@@ -297,6 +297,12 @@
     { code: 's20', name: '이원희', count: 1, amount: 20000 }
   ];
 
+  var DEFAULT_COURSES = [
+    { id: 'crs_1', name: '피클로 수익화하기 1기', authCode: '' },
+    { id: 'crs_2', name: '피클로 수익화하기 2기', authCode: '' },
+    { id: 'crs_3', name: '스레드 · 블로그 실전반 1기', authCode: '' }
+  ];
+
   function maskMid(name) {
     var s = String(name || '').trim();
     if (s.length <= 1) return s;
@@ -366,8 +372,9 @@
     var campaigns = JSON.parse(JSON.stringify(DEFAULT_CAMPAIGNS));
     var perf = buildStudentPerf(campaigns);
     return {
-      version: 4,
+      version: 5,
       campaigns: campaigns,
+      courses: JSON.parse(JSON.stringify(DEFAULT_COURSES)),
       refs: DEFAULT_REFS.slice(),
       clicks: perf.clicks,
       leads: perf.leads,
@@ -388,17 +395,19 @@
     }
     if (!state || !state.campaigns) {
       state = CFG.seedDemoData ? buildSeed() : {
-        version: 4, campaigns: JSON.parse(JSON.stringify(DEFAULT_CAMPAIGNS)),
+        version: 5, campaigns: JSON.parse(JSON.stringify(DEFAULT_CAMPAIGNS)),
+        courses: JSON.parse(JSON.stringify(DEFAULT_COURSES)),
         refs: DEFAULT_REFS.slice(), clicks: [], leads: [], createdAt: new Date().toISOString()
       };
       save();
-    } else if (!state.version || state.version < 4) {
-      // 사용자가 만든 campaigns는 유지하고, 파트너 실적/판매금액(85,591,000)·신청 DB 마스킹 최신화
+    } else if (!state.version || state.version < 5) {
+      // 사용자가 만든 campaigns는 유지하고, 파트너 실적/판매금액/강의목록 최신화
       var perf = buildStudentPerf(state.campaigns);
-      state.refs = DEFAULT_REFS.slice();
+      state.refs = (state.refs && state.refs.length > DEFAULT_REFS.length) ? state.refs : DEFAULT_REFS.slice();
+      state.courses = state.courses || JSON.parse(JSON.stringify(DEFAULT_COURSES));
       state.clicks = perf.clicks;
       state.leads = perf.leads;
-      state.version = 4;
+      state.version = 5;
       save();
     }
     return state;
@@ -586,6 +595,62 @@
     }).sort(function (a, b) { return b.clicks - a.clicks; });
   }
 
+  function getCourses() {
+    var s = load();
+    if (!s.courses) { s.courses = JSON.parse(JSON.stringify(DEFAULT_COURSES)); save(); }
+    return s.courses.slice();
+  }
+  function upsertCourse(c) {
+    var s = load();
+    s.courses = s.courses || [];
+    var idx = -1;
+    s.courses.forEach(function (x, i) { if (x.id === c.id) idx = i; });
+    if (idx >= 0) s.courses[idx] = c;
+    else s.courses.push(c);
+    save();
+    apiPost({ type: 'courseSave', course: c });
+    return c;
+  }
+  function deleteCourse(id) {
+    var s = load();
+    s.courses = (s.courses || []).filter(function (x) { return x.id !== id; });
+    save();
+    apiPost({ type: 'courseDelete', id: id });
+  }
+  function registerPartner(input) {
+    var s = load();
+    var courses = getCourses();
+    var crs = courses.filter(function (x) { return x.id === input.courseId; })[0];
+    if (!crs) return { ok: false, error: '수강하신 강의·기수를 선택해 주세요.' };
+    if (crs.authCode && String(input.authCode || '').trim().toLowerCase() !== String(crs.authCode).trim().toLowerCase()) {
+      return { ok: false, error: '수강생 인증코드가 일치하지 않습니다. 강의실 공지를 확인해 주세요.' };
+    }
+    var code = String(input.preferredCode || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
+    if (code) {
+      var exists = s.refs.some(function (r) { return r.code === code; });
+      if (exists) return { ok: false, error: '이미 사용 중인 코드입니다. 다른 코드를 입력하거나 비워 두세요.' };
+    } else {
+      code = 's' + String(s.refs.length + 1);
+      while (s.refs.some(function (r) { return r.code === code; })) {
+        code = 's' + String(Math.floor(100 + Math.random() * 900));
+      }
+    }
+    var partner = {
+      code: code,
+      name: String(input.name || '').trim(),
+      phone: String(input.phone || '').trim(),
+      bank: String(input.bank || '').trim(),
+      account: String(input.account || '').trim(),
+      courseId: crs.id,
+      courseName: crs.name,
+      joinedAt: new Date().toISOString()
+    };
+    s.refs.push(partner);
+    save();
+    apiPost({ type: 'partnerRegister', partner: partner });
+    return { ok: true, partner: partner };
+  }
+
   function refName(code) {
     var r = getRefs().filter(function (x) { return x.code === code; })[0];
     return r ? r.name : code;
@@ -619,6 +684,7 @@
   window.LOAStore = {
     load: load, save: save, reset: reset,
     getCampaigns: getCampaigns, getCampaign: getCampaign, getRefs: getRefs,
+    getCourses: getCourses, upsertCourse: upsertCourse, deleteCourse: deleteCourse, registerPartner: registerPartner,
     getClicks: getClicks, getLeads: getLeads,
     trackClick: trackClick, addLead: addLead, updateLead: updateLead,
     upsertCampaign: upsertCampaign, toggleCampaign: toggleCampaign, toggleOffVisibility: toggleOffVisibility, deleteCampaign: deleteCampaign,
