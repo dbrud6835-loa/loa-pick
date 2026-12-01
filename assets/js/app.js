@@ -126,9 +126,8 @@
             '<span class="brand-name">로아픽<span class="brand-light">LOA PICK</span></span>' +
           '</a>' +
           '<nav class="nav" aria-label="주요 메뉴">' +
-            '<a class="nav-a' + (active === 'partner' ? ' is-active' : '') + '" href="#/partner"><span class="nav-full">파트너 링크 발급</span><span class="nav-short">링크 발급</span></a>' +
-            '<a class="nav-a' + (active === 'admin' ? ' is-active' : '') + '" href="#/admin"><span class="nav-full">관리자</span><span class="nav-short">관리</span></a>' +
-            '<a class="nav-cta" href="' + baseUrl() + '?c=pickle-free&ref=kim">캠페인 보기</a>' +
+            '<a class="nav-cta" href="' + baseUrl() + '">캠페인 보기</a>' +
+            '<a class="nav-a' + (active === 'partner' ? ' is-active' : '') + '" href="#/partner"><span class="nav-full">파트너스 링크 발급</span><span class="nav-short">링크 발급</span></a>' +
           '</nav>' +
         '</div>' +
       '</header>';
@@ -145,7 +144,7 @@
             ? 'Google Sheets(Apps Script)와 연결되어 실데이터로 동작합니다.'
             : '지금은 브라우저 로컬 저장 모드입니다. config.js 의 API_URL 만 채우면 시트 실데이터로 바뀝니다.') + '</p>' +
           '<div class="foot-links">' +
-            '<a href="#/partner">파트너 링크 발급기</a><span>·</span><a href="#/admin">관리자 대시보드</a>' +
+            '<a href="' + baseUrl() + '">캠페인 보기</a><span>·</span><a href="#/partner">파트너스 링크 발급</a>' +
           '</div>' +
         '</div>' +
       '</footer>';
@@ -528,22 +527,15 @@
 
   function renderPartner() {
     var p = params();
-    var refs = S.getRefs();
-    var camp = p.ref || partnerState.ref || '';
     if (p.ref) partnerState.ref = p.ref;
     var saved = '';
     try { saved = localStorage.getItem('loa_partner_ref') || ''; } catch (e) {}
-    if (!partnerState.ref) partnerState.ref = saved || (refs[0] ? refs[0].code : '');
+    if (!partnerState.ref) partnerState.ref = saved || '';
     var ref = partnerState.ref;
 
     var campaigns = S.getCampaigns();
     var cards = campaigns.map(function (c) { return partnerCard(c, ref); }).join('');
-    var mine = S.statsByRef({ ref: ref });
-
-    var chips = refs.map(function (r) {
-      return '<button class="chip' + (r.code === ref ? ' is-on' : '') + '" type="button" data-ref="' + esc(r.code) + '">' +
-        esc(r.name) + ' <span>' + esc(r.code) + '</span></button>';
-    }).join('');
+    var mine = ref ? S.statsByRef({ ref: ref }) : [];
 
     app.innerHTML = navHtml('partner', ref) +
       '<main id="main" class="page">' +
@@ -554,17 +546,16 @@
               '<h1 class="page-title">내 링크 발급기</h1>' +
               '<p class="page-sub">내 코드를 넣으면 캠페인별 추적 링크가 바로 만들어집니다. 링크를 받은 사람이 신청하면 내 실적으로 잡힙니다.</p>' +
             '</div>' +
-            '<div class="page-head-badge">' + icon('link') + 'ref = <b>' + esc(ref || '—') + '</b></div>' +
+            '<div class="page-head-badge">' + icon('link') + 'ref = <b>' + esc(ref || '미입력') + '</b></div>' +
           '</div>' +
 
           '<section class="ref-panel">' +
             '<div class="ref-panel-main">' +
               '<label for="refInput">내 마케터 코드 (ref)</label>' +
               '<div class="ref-input-row">' +
-                '<input id="refInput" type="text" value="' + esc(ref) + '" placeholder="예: kim" maxlength="20" autocomplete="off" spellcheck="false">' +
+                '<input id="refInput" type="text" value="' + esc(ref) + '" placeholder="내 코드 입력 (예: mycode)" maxlength="20" autocomplete="off" spellcheck="false">' +
                 '<button class="btn btn-dark" type="button" id="refSave">코드 적용</button>' +
               '</div>' +
-              '<div class="chips">' + chips + '</div>' +
             '</div>' +
             '<div class="ref-panel-stats">' +
               '<div class="rs"><span>내 클릭</span><b>' + num(mine.length ? mine[0].clicks : 0) + '</b></div>' +
@@ -594,9 +585,6 @@
     document.getElementById('refInput').addEventListener('keydown', function (e) {
       if (e.key === 'Enter') { e.preventDefault(); applyRef(); }
     });
-    document.querySelectorAll('.chip[data-ref]').forEach(function (b) {
-      b.addEventListener('click', function () { setRef(b.getAttribute('data-ref')); });
-    });
     document.querySelectorAll('[data-copy]').forEach(function (b) {
       b.addEventListener('click', function () {
         if (b.disabled) return;
@@ -620,10 +608,11 @@
 
   function partnerCard(c, ref) {
     var off = c.status !== 'on';
-    var link = campaignLink(c.id, ref);
+    var noRef = !ref;
+    var link = ref ? campaignLink(c.id, ref) : '';
     var typeLabel = c.type === 'form' ? '신청폼' : '제휴링크';
     var typeIco = c.type === 'form' ? 'form' : 'external';
-    var previewUrl = link + '&preview=1';
+    var previewUrl = link ? (link + '&preview=1') : baseUrl();
     return '' +
       '<article class="camp-card' + (off ? ' is-off' : '') + '">' +
         '<div class="cc-top">' +
@@ -637,14 +626,14 @@
           '<span class="cc-won">' + won(c.payout) + '</span>' +
           '<span class="cc-per">' + esc(c.payoutNote || '전환 1건당') + '</span>' +
         '</div>' +
-        '<div class="cc-link" title="' + esc(link) + '">' +
+        '<div class="cc-link" title="' + esc(link || '내 코드를 먼저 입력해 주세요') + '">' +
           '<span class="cc-link-ico">' + icon('link') + '</span>' +
-          '<code>' + esc(link.replace(/^https?:\/\//, '')) + '</code>' +
+          '<code>' + (link ? esc(link.replace(/^https?:\/\//, '')) : '위에서 내 코드를 먼저 입력해 주세요') + '</code>' +
         '</div>' +
         '<div class="cc-actions">' +
-          '<button class="btn btn-primary btn-sm btn-block" type="button" data-copy="' + esc(link) + '"' + (off ? ' disabled' : '') + '>' +
-            icon('copy') + (off ? '현재 OFF 상태' : '원클릭 링크 복사') + '</button>' +
-          '<a class="btn btn-ghost btn-sm btn-icon" href="' + esc(previewUrl) + '" target="_blank" rel="noopener" title="미리보기" aria-label="미리보기">' + icon('external') + '</a>' +
+          '<button class="btn btn-primary btn-sm btn-block" type="button" data-copy="' + esc(link) + '"' + ((off || noRef) ? ' disabled' : '') + '>' +
+            icon('copy') + (off ? '현재 OFF 상태' : (noRef ? '코드 입력 후 복사' : '원클릭 링크 복사')) + '</button>' +
+          (link ? '<a class="btn btn-ghost btn-sm btn-icon" href="' + esc(previewUrl) + '" target="_blank" rel="noopener" title="미리보기" aria-label="미리보기">' + icon('external') + '</a>' : '') +
         '</div>' +
       '</article>';
   }
