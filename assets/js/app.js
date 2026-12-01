@@ -308,7 +308,7 @@
           '<h2 class="sec-title">지금 신청하면<br>다시보기 링크도 드립니다</h2>' +
           '<p class="sec-sub">신청 정보는 특강 안내 목적으로만 사용되며, 종료 후 3개월 뒤 파기합니다.</p>' +
           '<ul class="check-list">' +
-            '<li>' + icon('check') + '12월 4일(목) 21:00 라이브 참여 링크</li>' +
+            '<li>' + icon('check') + esc((function () { var m = (camp.hero && Array.isArray(camp.hero.meta)) ? camp.hero.meta : []; var dt = m.filter(function (x) { return x.k === '일시'; })[0]; return dt ? dt.v : '예약된 일시'; })()) + ' 라이브 참여 링크</li>' +
             '<li>' + icon('check') + '7일간 다시보기</li>' +
             '<li>' + icon('check') + '강의 자료 PDF · 실행 체크리스트</li>' +
           '</ul>' +
