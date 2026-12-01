@@ -494,6 +494,13 @@
     return c;
   }
 
+  function deleteCampaign(id) {
+    var s = load();
+    s.campaigns = s.campaigns.filter(function (x) { return x.id !== id; });
+    save();
+    apiPost({ type: 'campaignDelete', id: id });
+  }
+
   /* ---------- 집계 ---------- */
   function stats(f) {
     var clicks = getClicks(f);
@@ -575,7 +582,7 @@
     getCampaigns: getCampaigns, getCampaign: getCampaign, getRefs: getRefs,
     getClicks: getClicks, getLeads: getLeads,
     trackClick: trackClick, addLead: addLead, updateLead: updateLead,
-    upsertCampaign: upsertCampaign, toggleCampaign: toggleCampaign,
+    upsertCampaign: upsertCampaign, toggleCampaign: toggleCampaign, deleteCampaign: deleteCampaign,
     stats: stats, statsByRef: statsByRef, statsByCampaign: statsByCampaign, refName: refName,
     leadsToCSV: leadsToCSV, clicksToCSV: clicksToCSV,
     ymdhm: ymdhm, ymd: ymd, uid: uid,

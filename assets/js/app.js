@@ -155,8 +155,9 @@
      ===================================================================== */
   function renderLanding() {
     var p = params();
-    var campaigns = S.getCampaigns();
-    var camp = (p.c && S.getCampaign(p.c)) || campaigns[0];
+    var campaigns = S.getCampaigns(true);
+    var found = p.c ? campaigns.filter(function (x) { return x.id === p.c; })[0] : null;
+    var camp = found || campaigns[0] || S.getCampaigns()[0];
     var ref = p.ref || 'direct';
     var isNew = !S.getCampaign(p.c) && !p.c;
 
@@ -533,7 +534,7 @@
     if (!partnerState.ref) partnerState.ref = saved || '';
     var ref = partnerState.ref;
 
-    var campaigns = S.getCampaigns();
+    var campaigns = S.getCampaigns(true);
     var cards = campaigns.map(function (c) { return partnerCard(c, ref); }).join('');
     var mine = ref ? S.statsByRef({ ref: ref }) : [];
 
@@ -819,6 +820,7 @@
         '<td class="td-act">' +
           '<button class="switch ' + (off ? '' : 'is-on') + '" type="button" data-toggle="' + esc(c.id) + '" role="switch" aria-checked="' + (!off) + '" aria-label="' + esc(c.name) + ' 켜기/끄기"><i></i></button>' +
           '<button class="btn btn-tiny" type="button" data-edit="' + esc(c.id) + '">수정</button>' +
+          '<button class="btn btn-tiny" type="button" data-del="' + esc(c.id) + '" style="color:#d9383a;border-color:rgba(217,56,58,0.28);">삭제</button>' +
         '</td>' +
       '</tr>';
     }).join('');
@@ -991,6 +993,17 @@
     });
     document.querySelectorAll('[data-edit]').forEach(function (b) {
       b.addEventListener('click', function () { openCampaignModal(S.getCampaign(b.getAttribute('data-edit'))); });
+    });
+    document.querySelectorAll('[data-del]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var id = b.getAttribute('data-del');
+        var c = S.getCampaign(id);
+        openConfirm('캠페인을 삭제할까요?', (c ? '"' + c.name + '" ' : '') + '캠페인이 목록에서 삭제됩니다.', function () {
+          S.deleteCampaign(id);
+          renderAdmin();
+          toast('캠페인이 삭제되었습니다');
+        });
+      });
     });
     var add = document.getElementById('addCampaign');
     if (add) add.addEventListener('click', function () { openCampaignModal(null); });
