@@ -556,6 +556,7 @@
               '<div class="ref-input-row">' +
                 '<input id="refInput" type="text" value="' + esc(ref) + '" placeholder="내 코드 입력 (예: mycode)" maxlength="20" autocomplete="off" spellcheck="false">' +
                 '<button class="btn btn-dark" type="button" id="refSave">코드 적용</button>' +
+                '<button class="btn btn-primary" type="button" id="openPartnerJoin">' + icon('plus') + '수강생 파트너 가입</button>' +
               '</div>' +
             '</div>' +
             '<div class="ref-panel-stats">' +
@@ -591,6 +592,85 @@
         if (b.disabled) return;
         copy(b.getAttribute('data-copy'));
       });
+    });
+    var joinBtn = document.getElementById('openPartnerJoin');
+    if (joinBtn) joinBtn.addEventListener('click', openPartnerRegisterModal);
+  }
+
+  function openPartnerRegisterModal() {
+    var courses = S.getCourses();
+    if (!courses.length) { toast('현재 등록 가능한 강의가 없습니다. 관리자에게 문의해 주세요.'); return; }
+    var courseOpts = courses.map(function (c) {
+      return '<option value="' + esc(c.id) + '">' + esc(c.name) + (c.authCode ? ' (인증코드 필요)' : '') + '</option>';
+    }).join('');
+
+    modalRoot.innerHTML =
+      '<div class="modal-backdrop" id="prBackdrop">' +
+        '<div class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="prTitle">' +
+          '<div class="modal-head">' +
+            '<div><span class="modal-eyebrow">STUDENT PARTNER</span><h3 id="prTitle">수강생 파트너 가입 · 코드 발급</h3></div>' +
+            '<button class="modal-x" type="button" id="prClose" aria-label="닫기">' + icon('close') + '</button>' +
+          '</div>' +
+          '<p class="modal-sub" style="margin-bottom:14px;">수강하신 강의·기수를 인증하고 정산받을 계좌를 등록하면 전용 파트너 코드가 바로 발급됩니다.</p>' +
+          '<form id="prForm" class="modal-form">' +
+            '<div class="field field-full"><label for="pr-course">수강 강의 · 기수 선택</label>' +
+              '<select id="pr-course" name="courseId" required>' + courseOpts + '</select></div>' +
+            '<div class="field field-full" id="prAuthWrap" style="display:none;"><label for="pr-auth">수강생 인증코드</label>' +
+              '<input id="pr-auth" name="authCode" type="text" placeholder="강의실 공지에 안내된 인증코드 입력"></div>' +
+            '<div class="field"><label for="pr-name">이름 (예금주)</label>' +
+              '<input id="pr-name" name="name" type="text" placeholder="홍길동" required></div>' +
+            '<div class="field"><label for="pr-phone">연락처</label>' +
+              '<input id="pr-phone" name="phone" type="tel" placeholder="010-1234-5678" required></div>' +
+            '<div class="field"><label for="pr-bank">정산 은행</label>' +
+              '<input id="pr-bank" name="bank" type="text" placeholder="예: 국민 / 카카오뱅크" required></div>' +
+            '<div class="field"><label for="pr-acc">계좌번호</label>' +
+              '<input id="pr-acc" name="account" type="text" placeholder="- 없이 숫자 입력" required></div>' +
+            '<div class="field field-full"><label for="pr-code">희망 코드 (선택 · 비우면 자동 발급)</label>' +
+              '<input id="pr-code" name="preferredCode" type="text" placeholder="영문 소문자·숫자 (예: roa21)" maxlength="20"></div>' +
+            '<p class="err field-full" id="prErr"></p>' +
+            '<div class="modal-actions field-full">' +
+              '<button class="btn btn-ghost" type="button" id="prCancel">취소</button>' +
+              '<button class="btn btn-primary" type="submit">인증하고 코드 발급받기</button>' +
+            '</div>' +
+          '</form>' +
+        '</div>' +
+      '</div>';
+
+    function close() { modalRoot.innerHTML = ''; }
+    document.getElementById('prClose').addEventListener('click', close);
+    document.getElementById('prCancel').addEventListener('click', close);
+    document.getElementById('prBackdrop').addEventListener('click', function (e) { if (e.target.id === 'prBackdrop') close(); });
+
+    var sel = document.getElementById('pr-course');
+    var authWrap = document.getElementById('prAuthWrap');
+    function syncAuth() {
+      var cur = courses.filter(function (x) { return x.id === sel.value; })[0];
+      authWrap.style.display = (cur && cur.authCode) ? '' : 'none';
+    }
+    sel.addEventListener('change', syncAuth);
+    syncAuth();
+
+    document.getElementById('prForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var f = e.target;
+      var errEl = document.getElementById('prErr');
+      errEl.textContent = '';
+      var res = S.registerPartner({
+        courseId: f.courseId.value,
+        authCode: f.authCode.value,
+        name: f.name.value,
+        phone: f.phone.value,
+        bank: f.bank.value,
+        account: f.account.value,
+        preferredCode: f.preferredCode.value
+      });
+      if (!res.ok) {
+        errEl.textContent = res.error;
+        return;
+      }
+      close();
+      setRef(res.partner.code);
+      toast('수강생 인증 완료! 내 코드: ' + res.partner.code);
     });
   }
 
@@ -810,6 +890,32 @@
       '</tr>';
     }).join('') || '<tr><td colspan="7" class="empty">조건에 맞는 데이터가 없습니다.</td></tr>';
 
+    var courses = S.getCourses();
+    var courseRows = courses.map(function (c) {
+      return '<tr>' +
+        '<td><b>' + esc(c.name) + '</b></td>' +
+        '<td>' + (c.authCode ? '<span class="badge badge-form">인증코드: ' + esc(c.authCode) + '</span>' : '<span class="badge badge-cat">선택만으로 가입</span>') + '</td>' +
+        '<td class="td-act">' +
+          '<button class="btn btn-tiny" type="button" data-crs-edit="' + esc(c.id) + '">수정</button>' +
+          '<button class="btn btn-tiny" type="button" data-crs-del="' + esc(c.id) + '" style="color:#d9383a;border-color:rgba(217,56,58,0.28);">삭제</button>' +
+        '</td>' +
+      '</tr>';
+    }).join('') || '<tr><td colspan="3" class="empty">등록된 인증 강의가 없습니다.</td></tr>';
+
+    var joinedPartners = S.getRefs().filter(function (r) { return !!(r.courseName || r.account); });
+    var partnerInfoRows = joinedPartners.map(function (r) {
+      var nm = adminState.showPhone ? r.name : (r.name ? r.name.slice(0, 1) + '**' : '-');
+      var ph = adminState.showPhone ? (r.phone || '-') : maskPhone(r.phone || '');
+      var acc = adminState.showPhone ? ((r.bank || '') + ' ' + (r.account || '')) : ((r.bank || '') + ' ****');
+      return '<tr>' +
+        '<td><span class="ref-mini">' + esc(r.code) + '</span></td>' +
+        '<td><b>' + esc(nm) + '</b></td>' +
+        '<td>' + esc(r.courseName || '-') + '</td>' +
+        '<td class="mono">' + esc(ph) + '</td>' +
+        '<td class="mono">' + esc(acc) + '</td>' +
+      '</tr>';
+    }).join('') || '<tr><td colspan="5" class="empty">아직 새로 가입한 파트너가 없습니다. (파트너 페이지에서 가입 시 표시)</td></tr>';
+
     var campRows = byCamp.map(function (x) {
       var c = x.campaign;
       var off = c.status !== 'on';
@@ -929,6 +1035,33 @@
             '</div>' +
           '</section>' +
 
+          '<section class="panel">' +
+            '<div class="panel-head">' +
+              '<div><h2>수강생 인증 강의 · 기수 관리</h2><p>수강생이 파트너 가입 시 선택할 수 있는 강의 목록과 인증코드를 관리합니다</p></div>' +
+              '<div class="panel-actions">' +
+                '<button class="btn btn-primary btn-sm" type="button" id="addCourse">' + icon('plus') + '강의 · 기수 추가</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="table-wrap">' +
+              '<table class="table">' +
+                '<thead><tr><th>강의 · 기수명</th><th>인증 방식</th><th class="td-act">관리</th></tr></thead>' +
+                '<tbody>' + courseRows + '</tbody>' +
+              '</table>' +
+            '</div>' +
+          '</section>' +
+
+          '<section class="panel">' +
+            '<div class="panel-head">' +
+              '<div><h2>가입 파트너 정산 정보</h2><p>수강생 인증을 거쳐 가입한 파트너의 강의·연락처·정산 계좌 (관리자 전용)</p></div>' +
+            '</div>' +
+            '<div class="table-wrap">' +
+              '<table class="table">' +
+                '<thead><tr><th>코드</th><th>이름</th><th>수강 강의·기수</th><th>연락처</th><th>정산 계좌</th></tr></thead>' +
+                '<tbody>' + partnerInfoRows + '</tbody>' +
+              '</table>' +
+            '</div>' +
+          '</section>' +
+
           '<p class="admin-note">' + icon('shield') + ' ' +
             (((S.apiStatus && S.apiStatus().mode === 'api')
               ? '구글 시트에서 불러온 실데이터입니다. 캠페인 수정 · 신청 상태 변경도 시트에 바로 반영됩니다.'
@@ -1026,6 +1159,24 @@
     });
     var add = document.getElementById('addCampaign');
     if (add) add.addEventListener('click', function () { openCampaignModal(null); });
+    var addCrs = document.getElementById('addCourse');
+    if (addCrs) addCrs.addEventListener('click', function () { openCourseModal(null); });
+    document.querySelectorAll('[data-crs-edit]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var c = S.getCourses().filter(function (x) { return x.id === b.getAttribute('data-crs-edit'); })[0];
+        if (c) openCourseModal(c);
+      });
+    });
+    document.querySelectorAll('[data-crs-del]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var id = b.getAttribute('data-crs-del');
+        openConfirm('강의를 삭제할까요?', '가입 목록에서 해당 강의·기수가 제외됩니다.', function () {
+          S.deleteCourse(id);
+          renderAdmin();
+          toast('강의가 삭제되었습니다');
+        }, '삭제');
+      });
+    });
 
     var reset = document.getElementById('resetData');
     if (reset) reset.addEventListener('click', function () {
@@ -1035,6 +1186,43 @@
         renderAdmin();
         toast('데모 데이터를 초기화했습니다');
       });
+    });
+  }
+
+  function openCourseModal(c) {
+    var isEdit = !!c;
+    c = c || { id: 'crs_' + Date.now().toString(36), name: '', authCode: '' };
+    modalRoot.innerHTML =
+      '<div class="modal-backdrop" id="crBackdrop">' +
+        '<div class="modal modal-sm" role="dialog" aria-modal="true">' +
+          '<div class="modal-head">' +
+            '<div><span class="modal-eyebrow">COURSE AUTH</span><h3>' + (isEdit ? '강의 · 기수 수정' : '인증 강의 · 기수 추가') + '</h3></div>' +
+            '<button class="modal-x" type="button" id="crClose" aria-label="닫기">' + icon('close') + '</button>' +
+          '</div>' +
+          '<form id="crsForm" class="modal-form">' +
+            '<div class="field field-full"><label for="cr-name">강의 · 기수명</label>' +
+              '<input id="cr-name" name="name" type="text" value="' + esc(c.name) + '" placeholder="예: 피클로 수익화하기 3기" required></div>' +
+            '<div class="field field-full"><label for="cr-code">수강생 인증코드 (선택)</label>' +
+              '<input id="cr-code" name="authCode" type="text" value="' + esc(c.authCode || '') + '" placeholder="비워두면 강의 선택만으로 가입 가능"></div>' +
+            '<div class="modal-actions field-full">' +
+              '<button class="btn btn-ghost" type="button" id="crCancel">취소</button>' +
+              '<button class="btn btn-primary" type="submit">' + (isEdit ? '저장' : '추가') + '</button>' +
+            '</div>' +
+          '</form>' +
+        '</div>' +
+      '</div>';
+    function close() { modalRoot.innerHTML = ''; }
+    document.getElementById('crClose').addEventListener('click', close);
+    document.getElementById('crCancel').addEventListener('click', close);
+    document.getElementById('crBackdrop').addEventListener('click', function (e) { if (e.target.id === 'crBackdrop') close(); });
+    document.getElementById('crsForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var name = e.target.name.value.trim();
+      if (!name) return;
+      S.upsertCourse({ id: c.id, name: name, authCode: e.target.authCode.value.trim() });
+      close();
+      renderAdmin();
+      toast(isEdit ? '강의가 수정되었습니다' : '강의가 추가되었습니다');
     });
   }
 
