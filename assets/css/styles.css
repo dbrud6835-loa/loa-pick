@@ -825,8 +825,8 @@ s { color: var(--muted); }
   .brand-name { font-size: 15.5px; }
   .brand-light { display: none; }
   .mark { width: 32px; height: 32px; border-radius: 10px; }
-  .nav-a { display: none; }
-  .nav-a.is-active { display: inline-flex; padding: 8px 11px; font-size: 12.5px; }
+  .nav-a { display: inline-flex; padding: 7px 10px; font-size: 12.5px; white-space: nowrap; }
+  .nav-a.is-active { display: inline-flex; padding: 7px 10px; font-size: 12.5px; }
   .nav-full { display: none; }
   .nav-short { display: inline; }
   .nav-cta { padding: 8px 12px; font-size: 12.5px; margin-left: 0; }
