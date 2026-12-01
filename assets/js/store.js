@@ -404,6 +404,7 @@
   /* ---------- 조회 ---------- */
   function getCampaigns(onlyOn) {
     var list = load().campaigns.slice();
+    if (onlyOn === 'visible') return list.filter(function (c) { return c.status === 'on' || !!c.showWhenOff; });
     return onlyOn ? list.filter(function (c) { return c.status === 'on'; }) : list;
   }
   function getCampaign(id) {
@@ -495,6 +496,15 @@
     var s = load();
     var c = null;
     s.campaigns.forEach(function (x) { if (x.id === id) { x.status = x.status === 'on' ? 'off' : 'on'; c = x; } });
+    save();
+    if (c) apiPost({ type: 'campaignSave', campaign: c });
+    return c;
+  }
+
+  function toggleOffVisibility(id) {
+    var s = load();
+    var c = null;
+    s.campaigns.forEach(function (x) { if (x.id === id) { x.showWhenOff = !x.showWhenOff; c = x; } });
     save();
     if (c) apiPost({ type: 'campaignSave', campaign: c });
     return c;
@@ -596,7 +606,7 @@
     getCampaigns: getCampaigns, getCampaign: getCampaign, getRefs: getRefs,
     getClicks: getClicks, getLeads: getLeads,
     trackClick: trackClick, addLead: addLead, updateLead: updateLead,
-    upsertCampaign: upsertCampaign, toggleCampaign: toggleCampaign, deleteCampaign: deleteCampaign,
+    upsertCampaign: upsertCampaign, toggleCampaign: toggleCampaign, toggleOffVisibility: toggleOffVisibility, deleteCampaign: deleteCampaign,
     stats: stats, statsByRef: statsByRef, statsByCampaign: statsByCampaign, refName: refName,
     leadsToCSV: leadsToCSV, clicksToCSV: clicksToCSV,
     ymdhm: ymdhm, ymd: ymd, uid: uid,

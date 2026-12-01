@@ -155,7 +155,7 @@
      ===================================================================== */
   function renderLanding() {
     var p = params();
-    var campaigns = S.getCampaigns(true);
+    var campaigns = S.getCampaigns('visible');
     var found = p.c ? campaigns.filter(function (x) { return x.id === p.c; })[0] : null;
     var camp = found || campaigns[0] || S.getCampaigns()[0];
     var ref = p.ref || 'direct';
@@ -534,7 +534,7 @@
     if (!partnerState.ref) partnerState.ref = saved || '';
     var ref = partnerState.ref;
 
-    var campaigns = S.getCampaigns(true);
+    var campaigns = S.getCampaigns('visible');
     var cards = campaigns.map(function (c) { return partnerCard(c, ref); }).join('');
     var mine = ref ? S.statsByRef({ ref: ref }) : [];
 
@@ -619,7 +619,7 @@
         '<div class="cc-top">' +
           '<span class="badge badge-' + c.type + '">' + icon(typeIco) + typeLabel + '</span>' +
           '<span class="badge badge-cat">' + esc(c.category || '기타') + '</span>' +
-          '<span class="status ' + (off ? 'status-off' : 'status-on') + '"><i></i>' + (off ? 'OFF' : 'ON') + '</span>' +
+          '<span class="status ' + (off ? 'status-off' : 'status-on') + '"><i></i>' + (off ? '모집 마감' : 'ON') + '</span>' +
         '</div>' +
         '<h3 class="cc-name">' + esc(c.name) + '</h3>' +
         '<p class="cc-short">' + esc(c.short || c.description || '') + '</p>' +
@@ -633,7 +633,7 @@
         '</div>' +
         '<div class="cc-actions">' +
           '<button class="btn btn-primary btn-sm btn-block" type="button" data-copy="' + esc(link) + '"' + ((off || noRef) ? ' disabled' : '') + '>' +
-            icon('copy') + (off ? '현재 OFF 상태' : (noRef ? '코드 입력 후 복사' : '원클릭 링크 복사')) + '</button>' +
+            icon('copy') + (off ? '모집 마감 (OFF)' : (noRef ? '코드 입력 후 복사' : '원클릭 링크 복사')) + '</button>' +
           (link ? '<a class="btn btn-ghost btn-sm btn-icon" href="' + esc(previewUrl) + '" target="_blank" rel="noopener" title="미리보기" aria-label="미리보기">' + icon('external') + '</a>' : '') +
         '</div>' +
       '</article>';
@@ -819,6 +819,7 @@
         '<td class="num strong">' + won(x.revenue) + '</td>' +
         '<td class="td-act">' +
           '<button class="switch ' + (off ? '' : 'is-on') + '" type="button" data-toggle="' + esc(c.id) + '" role="switch" aria-checked="' + (!off) + '" aria-label="' + esc(c.name) + ' 켜기/끄기"><i></i></button>' +
+          (off ? '<button class="btn btn-tiny" type="button" data-vis="' + esc(c.id) + '" style="' + (c.showWhenOff ? 'background:#eef2ff;color:#4f46e5;border-color:#c7d2fe;' : '') + '">' + (c.showWhenOff ? '마감노출' : '숨김') + '</button>' : '') +
           '<button class="btn btn-tiny" type="button" data-edit="' + esc(c.id) + '">수정</button>' +
           '<button class="btn btn-tiny" type="button" data-del="' + esc(c.id) + '" style="color:#d9383a;border-color:rgba(217,56,58,0.28);">삭제</button>' +
         '</td>' +
@@ -991,6 +992,13 @@
         renderAdmin();
       });
     });
+    document.querySelectorAll('[data-vis]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var c = S.toggleOffVisibility(b.getAttribute('data-vis'));
+        toast(c.name + ' · OFF 시 ' + (c.showWhenOff ? '마감 상태로 노출' : '목록에서 숨김'));
+        renderAdmin();
+      });
+    });
     document.querySelectorAll('[data-edit]').forEach(function (b) {
       b.addEventListener('click', function () { openCampaignModal(S.getCampaign(b.getAttribute('data-edit'))); });
     });
@@ -1002,7 +1010,7 @@
           S.deleteCampaign(id);
           renderAdmin();
           toast('캠페인이 삭제되었습니다');
-        });
+        }, '삭제');
       });
     });
     var add = document.getElementById('addCampaign');
@@ -1019,7 +1027,7 @@
     });
   }
 
-  function openConfirm(title, body, onOk) {
+  function openConfirm(title, body, onOk, okLabel) {
     modalRoot.innerHTML =
       '<div class="modal-backdrop" id="cfBackdrop">' +
         '<div class="modal modal-sm" role="dialog" aria-modal="true">' +
@@ -1027,7 +1035,7 @@
           '<p class="modal-sub">' + esc(body) + '</p>' +
           '<div class="modal-actions">' +
             '<button class="btn btn-ghost" type="button" id="cfNo">취소</button>' +
-            '<button class="btn btn-primary" type="button" id="cfYes">초기화</button>' +
+            '<button class="btn btn-primary" type="button" id="cfYes">' + esc(okLabel || '초기화') + '</button>' +
           '</div>' +
         '</div>' +
       '</div>';
@@ -1072,8 +1080,9 @@
             '<div class="field field-full"><label>상태</label>' +
               '<div class="seg" role="radiogroup">' +
                 '<label class="seg-item"><input type="radio" name="status" value="on"' + (c.status === 'on' ? ' checked' : '') + '><span>ON · 공개</span></label>' +
-                '<label class="seg-item"><input type="radio" name="status" value="off"' + (c.status !== 'on' ? ' checked' : '') + '><span>OFF · 숨김</span></label>' +
+                '<label class="seg-item"><input type="radio" name="status" value="off"' + (c.status !== 'on' ? ' checked' : '') + '><span>OFF (마감)</span></label>' +
               '</div></div>' +
+            '<div class="field field-full"><label><input type="checkbox" id="cm-show-off" name="showWhenOff"' + (c.showWhenOff ? ' checked' : '') + '> OFF(마감) 상태일 때도 메인·파트너 목록에 "모집 마감"으로 보여주기</label></div>' +
             '<div class="modal-actions field-full">' +
               '<button class="btn btn-ghost" type="button" id="cmCancel">취소</button>' +
               '<button class="btn btn-primary" type="submit">' + (isEdit ? '변경 저장' : '캠페인 추가') + '</button>' +
@@ -1103,7 +1112,8 @@
         target: target,
         short: f.short.value.trim(),
         description: f.description.value.trim(),
-        status: f.querySelector('input[name="status"]:checked').value
+        status: f.querySelector('input[name="status"]:checked').value,
+        showWhenOff: !!(f.querySelector('#cm-show-off') && f.querySelector('#cm-show-off').checked)
       };
       if (!isEdit) {
         data.hero = { badge: type === 'form' ? '무료 특강' : '제휴 캠페인', title: name, sub: data.description || '', meta: [], points: [] };
