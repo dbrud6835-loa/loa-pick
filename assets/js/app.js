@@ -791,14 +791,17 @@
       return '<option value="' + esc(c.id) + '"' + (adminState.campaign === c.id ? ' selected' : '') + '>' + esc(c.name) + '</option>';
     }).join('');
     var refOptions = '<option value="all">전체 파트너</option>' + S.getRefs().map(function (r) {
-      return '<option value="' + esc(r.code) + '"' + (adminState.ref === r.code ? ' selected' : '') + '>' + esc(r.name) + ' (' + esc(r.code) + ')</option>';
+      var sn = r.name ? r.name.slice(0, 1) + '**' : r.code;
+      return '<option value="' + esc(r.code) + '"' + (adminState.ref === r.code ? ' selected' : '') + '>' + esc(sn) + ' (' + esc(r.code) + ')</option>';
     }).join('');
 
     var refRows = byRef.map(function (r, i) {
+      var fullRef = S.refName(r.ref) || r.ref;
+      var shortRef = fullRef === r.ref ? fullRef : (fullRef.slice(0, 1) + '**');
       return '<tr>' +
         '<td class="td-rank">' + (i + 1) + '</td>' +
-        '<td><div class="who"><span class="avatar">' + esc((S.refName(r.ref) || r.ref).slice(0, 1)) + '</span>' +
-          '<span class="who-txt"><b>' + esc(S.refName(r.ref)) + '</b><em>' + esc(r.ref) + '</em></span></div></td>' +
+        '<td><div class="who"><span class="avatar">' + esc(fullRef.slice(0, 1)) + '</span>' +
+          '<span class="who-txt"><b>' + esc(shortRef) + '</b><em>' + esc(r.ref) + '</em></span></div></td>' +
         '<td class="num">' + num(r.clicks) + '</td>' +
         '<td class="num">' + num(r.leads) + '</td>' +
         '<td class="num">' + pct(r.cvr) + '</td>' +
@@ -828,14 +831,16 @@
 
     var leadRows = leads.slice(0, 60).map(function (l) {
       var c = S.getCampaign(l.campaign);
+      var rn = S.refName(l.ref) || l.ref;
+      var shortRn = rn === l.ref ? rn : (rn.slice(0, 1) + '**');
       return '<tr>' +
         '<td class="mono small">' + esc(S.ymdhm(new Date(l.ts))) + '</td>' +
         '<td><b>' + esc(l.name) + '</b></td>' +
         '<td class="mono">' + esc(adminState.showPhone ? l.phone : maskPhone(l.phone)) + '</td>' +
         '<td>' + esc(c ? c.name : l.campaign) + '</td>' +
-        '<td><span class="ref-mini">' + esc(S.refName(l.ref)) + '</span></td>' +
+        '<td><span class="ref-mini">' + esc(shortRn) + '</span></td>' +
         '<td><select class="status-select" data-lead="' + esc(l.id) + '">' +
-          ['신규', '연락완료', '정산완료', '취소'].map(function (s) {
+          ['신규', '연락완료', '결제완료', '정산완료', '취소'].map(function (s) {
             return '<option' + (l.status === s ? ' selected' : '') + '>' + s + '</option>';
           }).join('') +
         '</select></td>' +

@@ -297,6 +297,13 @@
     { code: 's20', name: '이원희', count: 1, amount: 20000 }
   ];
 
+  function maskMid(name) {
+    var s = String(name || '').trim();
+    if (s.length <= 1) return s;
+    if (s.length === 2) return s[0] + '*';
+    return s[0] + '*' + s.slice(2);
+  }
+
   /* ---------- 데모 데이터 생성 ---------- */
   function buildStudentPerf(campaigns) {
     var rnd = mulberry32(20261201);
@@ -334,10 +341,10 @@
           no: 'LOA-2612' + String(100 + leadIdx),
           campaign: lcmp ? lcmp.id : 'pickle-free',
           ref: st.code,
-          name: st.name + ' 추천',
+          name: maskMid(st.name),
           phone: '010-****-****',
           consent: true,
-          status: '정산완료',
+          status: '결제완료',
           payout: perLead + (i === 0 ? rem : 0),
           ts: lt.toISOString(),
           source: 'partner-link'
@@ -354,7 +361,7 @@
     var campaigns = JSON.parse(JSON.stringify(DEFAULT_CAMPAIGNS));
     var perf = buildStudentPerf(campaigns);
     return {
-      version: 2,
+      version: 3,
       campaigns: campaigns,
       refs: DEFAULT_REFS.slice(),
       clicks: perf.clicks,
@@ -376,17 +383,17 @@
     }
     if (!state || !state.campaigns) {
       state = CFG.seedDemoData ? buildSeed() : {
-        version: 2, campaigns: JSON.parse(JSON.stringify(DEFAULT_CAMPAIGNS)),
+        version: 3, campaigns: JSON.parse(JSON.stringify(DEFAULT_CAMPAIGNS)),
         refs: DEFAULT_REFS.slice(), clicks: [], leads: [], createdAt: new Date().toISOString()
       };
       save();
-    } else if (!state.version || state.version < 2) {
-      // 사용자가 만든 campaigns는 유지하고, 옛 데모 파트너 실적만 20명 실적으로 교체
+    } else if (!state.version || state.version < 3) {
+      // 사용자가 만든 campaigns는 유지하고, 파트너 실적/신청 DB 마스킹(O*O · 결제완료)만 최신화
       var perf = buildStudentPerf(state.campaigns);
       state.refs = DEFAULT_REFS.slice();
       state.clicks = perf.clicks;
       state.leads = perf.leads;
-      state.version = 2;
+      state.version = 3;
       save();
     }
     return state;
