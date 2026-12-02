@@ -458,8 +458,15 @@
   /* ---------- 조회 ---------- */
   function getCampaigns(onlyOn) {
     var list = load().campaigns.slice();
-    if (onlyOn === 'visible') return list.filter(function (c) { return c.status === 'on' || !!c.showWhenOff; });
-    return onlyOn ? list.filter(function (c) { return c.status === 'on'; }) : list;
+    if (onlyOn === 'visible') list = list.filter(function (c) { return c.status === 'on' || !!c.showWhenOff; });
+    else if (onlyOn) list = list.filter(function (c) { return c.status === 'on'; });
+    // 판매 중(status 'on') 캠페인을 앞으로, 마감('off' 등)은 뒤로.
+    // 같은 상태 안에서는 원래 순서를 그대로 두도록 인덱스를 함께 비교합니다(안정 정렬).
+    return list.map(function (c, i) { return { c: c, i: i }; }).sort(function (a, b) {
+      var ra = a.c.status === 'on' ? 1 : 0;
+      var rb = b.c.status === 'on' ? 1 : 0;
+      return (rb - ra) || (a.i - b.i);
+    }).map(function (x) { return x.c; });
   }
   function getCampaign(id) {
     return load().campaigns.filter(function (c) { return c.id === id; })[0] || null;
