@@ -160,9 +160,17 @@
     var camp = found || campaigns[0] || S.getCampaigns()[0];
     var ref = p.ref || 'direct';
     var isNew = !S.getCampaign(p.c) && !p.c;
+    var isRefLink = !!(p.c && p.ref && !p.preview);
 
     // 유입 클릭 기록 (파트너 코드가 있는 경우만 · 파트너 미리보기는 집계 제외)
-    if (p.c && p.ref && !p.preview) S.trackClick(camp.id, ref, 'view');
+    if (isRefLink) S.trackClick(camp.id, ref, 'view');
+
+    // 파트너 추천 링크: 원본(외부 강의/캠페인) 페이지가 있으면 로아픽 랜딩 대신 바로 이동
+    if (isRefLink && found && isHttpUrl(camp.target)) {
+      renderRedirect(camp, ref, String(camp.target).trim());
+      return;
+    }
+
     var myClicks = S.getClicks({ campaign: camp.id, ref: ref }).length;
 
     var html = navHtml('', ref);
@@ -172,6 +180,33 @@
     html += footerHtml();
     app.innerHTML = html;
     bindLanding(camp, ref, isNew);
+  }
+
+  function isHttpUrl(v) {
+    return /^https?:\/\/[^\s]+$/i.test(String(v == null ? '' : v).trim());
+  }
+
+  /* ---------------- 파트너 링크 → 원본 페이지 자동 이동 ---------------- */
+  function renderRedirect(camp, ref, target) {
+    var host = '';
+    try { host = new URL(target).hostname.replace(/^www\./i, ''); } catch (e) { host = target; }
+    app.innerHTML =
+      '<main id="main" class="redirect-page">' +
+        '<div class="redirect-card">' +
+          '<div class="rd-mark">' + brandMark + '</div>' +
+          '<span class="sec-eyebrow">MOVING · ' + esc(host) + '</span>' +
+          '<h1 class="rd-title">페이지로 이동 중입니다…</h1>' +
+          '<p class="rd-sub"><b>' + esc(camp.name) + '</b><br>원본 페이지로 연결하고 있어요. 잠시만 기다려 주세요.</p>' +
+          '<a class="btn btn-primary btn-lg" href="' + esc(target) + '" rel="noopener noreferrer sponsored">바로 이동 ' + icon('external') + '</a>' +
+          '<p class="rd-host">자동으로 넘어가지 않으면 위 버튼을 눌러 주세요.<br><span>' + esc(host) + '</span></p>' +
+          '<div class="rd-bar" aria-hidden="true"><i></i></div>' +
+        '</div>' +
+      '</main>';
+
+    // 클릭 기록(localStorage + 시트 POST keepalive)이 전송될 시간을 아주 짧게 준 뒤 이동
+    window.setTimeout(function () {
+      try { window.location.replace(target); } catch (e) { /* 수동 링크로 대체 */ }
+    }, 450);
   }
 
   function refChip(ref, camp) {
@@ -694,6 +729,10 @@
     var typeLabel = c.type === 'form' ? '신청폼' : '제휴링크';
     var typeIco = c.type === 'form' ? 'form' : 'external';
     var previewUrl = link ? (link + '&preview=1') : baseUrl();
+    var targetUrl = isHttpUrl(c.target) ? String(c.target).trim() : '';
+    // 바로가기(↗)는 외부 원본 페이지(camp.target)로 · 원본 URL이 없을 때만 내부 미리보기
+    var jumpHref = targetUrl || previewUrl;
+    var jumpLabel = targetUrl ? '원본 페이지 열기' : '미리보기';
     return '' +
       '<article class="camp-card' + (off ? ' is-off' : '') + '">' +
         '<div class="cc-top">' +
@@ -714,7 +753,7 @@
         '<div class="cc-actions">' +
           '<button class="btn btn-primary btn-sm btn-block" type="button" data-copy="' + esc(link) + '"' + ((off || noRef) ? ' disabled' : '') + '>' +
             icon('copy') + (off ? '모집 마감 (OFF)' : (noRef ? '코드 입력 후 복사' : '원클릭 링크 복사')) + '</button>' +
-          (link ? '<a class="btn btn-ghost btn-sm btn-icon" href="' + esc(previewUrl) + '" target="_blank" rel="noopener" title="미리보기" aria-label="미리보기">' + icon('external') + '</a>' : '') +
+          (link ? '<a class="btn btn-ghost btn-sm btn-icon" href="' + esc(jumpHref) + '" target="_blank" rel="noopener noreferrer' + (targetUrl ? ' sponsored' : '') + '" title="' + jumpLabel + '" aria-label="' + jumpLabel + '">' + icon('external') + '</a>' : '') +
         '</div>' +
       '</article>';
   }
